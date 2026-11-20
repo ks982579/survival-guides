@@ -8,6 +8,7 @@ There are so many different languages out there. Here's a wonderful article from
 - C
 - C++
 - C#
+	- [Survival guide](c_sharp/0000_general_info.md)
 - COBOL
 - Crystal
 	- [crystal-lang.org](https://crystal-lang.org/)
