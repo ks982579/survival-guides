@@ -37,6 +37,8 @@ Most pages are cheatsheets: tables and short snippets, short explanations.
 - Show output as a comment on the line that prints it: `Console.WriteLine(x); // 3`.
 - Mark features with the version that added them when it matters: `(C# 12+)`.
 - Say when two things look alike but differ. That is where bugs come from.
+- Give the official name of operators, patterns, and constructs (e.g. "null-coalescing operator", "declaration pattern"), taken from the language docs. Names make things searchable.
+- When syntax introduces a new variable or hides a step (e.g. `o is int i`), say what it declares and why it is needed. Show the longhand equivalent if it helps.
 - Skip history and trivia unless it explains current behaviour.
 
 ## Code must run
