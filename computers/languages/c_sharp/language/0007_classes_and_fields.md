@@ -109,9 +109,11 @@ public class Person
 }
 ```
 
+`new()` with no type name is a **target-typed `new` expression**: the type comes from the variable's declared type.
+
 ## `required` (C# 11+)
 
-The caller must set the member in the object initializer.
+The **`required` modifier**. The caller must set the member (a *required member*) in the object initializer.
 
 ```csharp
 public class Book
@@ -225,6 +227,9 @@ Without `[Flags]`, the same combination prints as a number (`6` for `B | C` wher
 
 ## Sources
 
+- [`new` operator: target-typed `new`](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/new-operator)
+- [Object and collection initializers](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/object-and-collection-initializers) (object initializer)
+- [`required` modifier](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/required) (required members)
 - [Access modifiers](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/access-modifiers) (defaults, summary table, `file` for top-level types only)
 - [CA1028: Enum storage should be Int32](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1028) (via book p. 237)
 - Price (2025), *C# 14 and .NET 10*, ch. 5: type access modifiers and `file` p. 224; member kinds pp. 224–225; `System.Object` p. 228; fields and member access modifiers pp. 231–232; object initializer p. 233; enums and `[Flags]` pp. 234–238; static fields pp. 240–241; `const` pp. 241–242; `readonly` pp. 242–243; `required` pp. 244–245; constructors pp. 246–249.

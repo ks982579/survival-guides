@@ -10,7 +10,7 @@ Deriving classes, `virtual`/`override`/`new`/`abstract`/`sealed`, casting in a h
 |---|---|---|
 | `virtual` | base method/property | Subclasses may override it |
 | `override` | derived method/property | Replaces a `virtual`, `abstract`, or `override` member |
-| `new` | derived method/property | Hides the base member. Not polymorphic |
+| `new` | derived method/property | Hides the base member (the `new` modifier, not the `new` operator). Not polymorphic |
 | `abstract` | class | Cannot be instantiated |
 | `abstract` | method/property | No body. Non-abstract subclasses must override it |
 | `sealed` | class | Cannot be derived from (e.g. `string`) |
@@ -102,10 +102,10 @@ Without them, `new PersonException("x")` fails: `error CS1729: 'PersonException'
 
 ## Casting in a hierarchy
 
-| Direction | Syntax | Risk |
-|---|---|---|
-| Up (derived to base) | `Person p = employee;` | Implicit. Always safe |
-| Down (base to derived) | `Employee e = (Employee)p;` | Explicit. `InvalidCastException` if `p` is not an `Employee` |
+| Direction | Syntax | Name | Risk |
+|---|---|---|---|
+| Up (derived to base) | `Person p = employee;` | Implicit reference conversion | Implicit. Always safe |
+| Down (base to derived) | `Employee e = (Employee)p;` | Cast expression (explicit conversion) | Explicit. `InvalidCastException` if `p` is not an `Employee` |
 
 ```csharp
 Person p = new Student();
@@ -148,7 +148,7 @@ class Person : IComparable<Person?>
 
 ## Explicit implementation
 
-Two interfaces with the same member signature. One implementation can be implicit; the other is explicit and reachable only through the interface type.
+Two interfaces with the same member signature. One implementation can be implicit; the other is an **explicit interface implementation**, reachable only through the interface type.
 
 ```csharp
 Human human = new();
@@ -175,7 +175,7 @@ class Human : IGamePlayer, IKeyHolder
 
 ## Default interface implementations
 
-Since C# 8, an interface member can have a body. Implementers may skip it. Lets you add members to a published interface without breaking implementers. Needs .NET Core 3.0+ / .NET 5+; not on .NET Framework.
+Since C# 8, an interface member can have a body: a **default interface member**. Implementers may skip it. Lets you add members to a published interface without breaking implementers. Needs .NET Core 3.0+ / .NET 5+; not on .NET Framework.
 
 ```csharp
 DvdPlayer dvd = new();
@@ -246,4 +246,5 @@ The default member belongs to the interface, not the class: `dvd.Stop()` gives `
 ## Sources
 
 - Price (2025), *C# 14 and .NET 10*, ch. 6: common interfaces p. 314; `IComparable` pp. 314–319; explicit implementation pp. 319–320; default implementations pp. 320–322; inheritance pp. 333–334; hiding with `new` pp. 334–335; `this`/`base` p. 335; overriding pp. 336–337; abstract classes pp. 337–339; `sealed` pp. 339–340; polymorphism pp. 340–341; casting pp. 341–344; inheriting exceptions pp. 344–345.
+- Microsoft Learn names: [`new` modifier](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/new-modifier), [explicit interface implementation](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/interfaces/explicit-interface-implementation), [default interface members](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface), [cast expression and implicit reference conversion](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/type-testing-and-cast)
 - Interface member signatures checked by reflection. All snippets, errors, and the CS0108 warning from runs on .NET SDK 10.0.115.

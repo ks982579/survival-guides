@@ -13,7 +13,7 @@ An instance method can call a static one. A static method cannot call an instanc
 
 ## Operator overloading
 
-An operator is a `public static` method named `operator <symbol>`.
+A user-defined operator is a `public static` method named `operator <symbol>`.
 
 ```csharp
 Person lamech = new("Lamech"), adah = new("Adah"), zillah = new("Zillah");
@@ -50,7 +50,7 @@ class Person
 
 ## Extension methods
 
-Add methods to a type you cannot change or inherit from (e.g. sealed `string`). Rules: a `static` class, a `static` method, `this` before the first parameter.
+Add methods to a type you cannot change or inherit from (e.g. sealed `string`). Rules: a `static` class, a `static` method, the `this` modifier before the first parameter.
 
 ```csharp
 Console.WriteLine("pamela@test.com".IsValidEmail());           // True
@@ -68,7 +68,7 @@ An extension method cannot replace an instance method. With the same name and si
 
 ## Extension blocks (C# 14+)
 
-An `extension(...)` block inside a static class declares the receiver once. Inside, you can write extension methods, properties, and operators, as instance or static members.
+An `extension(...)` block inside a static class declares the receiver once. Inside, you can write **extension members**: methods, properties, and operators, as instance or static members.
 
 ```csharp
 List<int> list = [1, 2, 3, 4, 5];
@@ -129,6 +129,8 @@ static class Extensions
 
 ## Sources
 
-- [Extension member declarations](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/extension) (C# 14, member kinds, unnamed receiver for static members, same IL as `this` methods)
+- [Extension member declarations](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/extension) (C# 14, member kinds, unnamed receiver for static members, same IL as `this` methods; names: extension block, extension member, `this` modifier)
+- [Extension members](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/extension-methods) (`this` modifier on the first parameter; instance member wins over an extension with the same signature)
+- [Operator overloading](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/operator-overloading) (operator declaration needs `public` and `static`)
 - Price (2025), *C# 14 and .NET 10*, ch. 6: static and instance methods pp. 294–299; operators pp. 299–302; extension methods pp. 345–348; extension members and blocks pp. 350–353.
 - All snippets and errors from runs on .NET SDK 10.0.115. `(C# 14+)` confirmed: the extension block does not compile with `LangVersion=13`.

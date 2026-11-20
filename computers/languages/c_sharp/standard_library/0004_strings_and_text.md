@@ -55,6 +55,7 @@ Console.WriteLine(s); // abc
 ```
 
 - `string.X` members are static: call them on the type, not on a variable.
+- `string.Format` uses composite formatting: `{0}` is a format item for the first argument, `{1:N2}` for the second with format string `N2`.
 - `StartsWith`, `EndsWith`, `Contains` take a `char` or a `string`. A `char` search is faster.
 
 ## StringBuilder
@@ -97,6 +98,8 @@ Console.WriteLine(string.Compare("Strasse", "Straße",
 Console.WriteLine(string.Compare("Strasse", "Straße",
     StringComparison.InvariantCultureIgnoreCase));                    // -1
 ```
+
+`ignoreCase: true` is a named argument: matched to the parameter by name, not position.
 
 | `StringComparison` | Rules |
 |---|---|
@@ -186,6 +189,8 @@ Console.WriteLine("In Andor, CASSIAN returns".AsSpan().IndexOfAny(names)); // 10
 
 - [Best practices for comparing strings in .NET](https://learn.microsoft.com/en-us/dotnet/standard/base-types/best-practices-strings)
 - [String.Compare](https://learn.microsoft.com/en-us/dotnet/api/system.string.compare)
+- [Composite formatting](https://learn.microsoft.com/en-us/dotnet/standard/base-types/composite-formatting) (format items; index 0 is the first object)
+- [Named and optional arguments](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments)
 - [StringBuilder](https://learn.microsoft.com/en-us/dotnet/api/system.text.stringbuilder)
 - Price (2025), *C# 14 and .NET 10*, ch. 8: text types p. 413; length, chars, Split, Substring p. 413–415; StartsWith/Contains p. 415–416; comparing p. 416–418; numeric ordering p. 418–419; other members p. 419–420; StringBuilder p. 420–421; char methods p. 421; SearchValues p. 421–422.
 - Ordinal `Compare` returning `32` and `IndexOf` returning `-1` confirmed by run. All snippets run on .NET 10 SDK 10.0.115 (Linux, ICU culture data).

@@ -26,6 +26,7 @@ Console.WriteLine($"{big:N0}");      // 123,456,789,012,345,678,901,234,567,890
 Console.WriteLine(BigInteger.Pow(2, 100)); // 1267650600228229401496703205376
 ```
 
+- `:N0` is a standard numeric format string: `N` (number, with group separators), precision specifier `0` (no decimal places).
 - No fixed max like `ulong`. Since .NET 9, length is capped at $2^{31}-1$ bits (about 256 MB).
 
 ## BigMul: multiply without overflow
@@ -38,6 +39,8 @@ Console.WriteLine(int.BigMul(a, b));       // 4000000000  returns long
 Console.WriteLine(long.BigMul(1L, 2L).GetType()); // System.Int128
 ```
 
+- `_` in `2_000_000_000` is a digit separator. It does not change the value.
+- Integer arithmetic runs in an unchecked context by default: overflow discards the high bits instead of throwing.
 - `int.BigMul`, `long.BigMul`, ... (.NET 9+) return the next larger type.
 
 ## Complex
@@ -74,11 +77,11 @@ Console.WriteLine(seeded1.Next(1, 7) == seeded2.Next(1, 7)); // True  same seed,
 | `NextBytes(byte[])` | Fills the array |
 
 - `Random` is pseudo-random. For cryptography use `RandomNumberGenerator` (`System.Security.Cryptography`).
-- The constructor parameter is `Seed`, capital S. It breaks the camelCase convention.
+- `Seed: 42` is a named argument. The constructor parameter is `Seed`, capital S. It breaks the camelCase convention.
 
 ## Guid
 
-`System.Guid` is a 128-bit struct.
+`System.Guid` is a 128-bit struct. `NewGuid` creates a Version 4 UUID (RFC 4122). `CreateVersion7` follows the Version 7 format (RFC 9562).
 
 ```csharp
 Console.WriteLine(Guid.Empty);    // 00000000-0000-0000-0000-000000000000
@@ -94,7 +97,7 @@ Console.WriteLine(early.CompareTo(later) < 0); // True  v7 sorts by time
 ```
 
 - v7 starts with a 48-bit Unix-epoch millisecond timestamp. Good for database keys: new rows sort last.
-- `Parse` / `TryParse` turn a string into a `Guid`.
+- `Parse` / `TryParse` turn a string into a `Guid`. `out _` is a discard: the parsed value is not needed.
 
 ## Questions
 
@@ -132,5 +135,11 @@ Console.WriteLine(early.CompareTo(later) < 0); // True  v7 sorts by time
 
 - [Guid.CreateVersion7](https://learn.microsoft.com/en-us/dotnet/api/system.guid.createversion7)
 - [Random class](https://learn.microsoft.com/en-us/dotnet/api/system.random)
+- [Guid.NewGuid](https://learn.microsoft.com/en-us/dotnet/api/system.guid.newguid) (Version 4 UUID)
+- [Standard numeric format strings](https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings) (`N`, precision specifier)
+- [Integral numeric types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/integral-numeric-types) (digit separator)
+- [Arithmetic operators](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/arithmetic-operators) (unchecked context is the default; overflow truncates)
+- [Named and optional arguments](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments)
+- [Discards](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/patterns/discards) (`out _`)
 - Price (2025), *C# 14 and .NET 10*, ch. 8: number types p. 405–406; BigInteger p. 406–407; BigMul p. 407–408; Complex p. 408; Random p. 408–411; Guid p. 411–413.
 - All snippets run on .NET 10 SDK 10.0.115. `long.BigMul` returning `Int128` and `Guid.Version` values confirmed by run.

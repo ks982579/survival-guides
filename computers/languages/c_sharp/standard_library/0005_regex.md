@@ -14,10 +14,12 @@ Console.WriteLine(digitsOnly.IsMatch("34"));       // True
 Console.WriteLine(digitsOnly.IsMatch("bob30"));    // False  ^ and $ pin start and end
 ```
 
-- Use a verbatim string `@"..."` so `\d` reaches the regex unchanged. In a normal string, `"\d"` fails: `error CS1009: Unrecognized escape sequence`. Without `@`, write `"\\d"`.
+- Use a verbatim string literal `@"..."` so `\d` reaches the regex unchanged. In a normal string, `"\d"` fails: `error CS1009: Unrecognized escape sequence`. Without `@`, write `"\\d"`.
 - Forgetting `^...$` is the classic bug: `\d` alone accepts any input with one digit in it.
 
 ## Syntax
+
+`^` and `$` are anchors. `\d`, `\s`, `\w`, `[...]`, `[^...]` (negation), and `.` (wildcard) are character classes. `\.` and `\^` are character escapes.
 
 | Symbol | Meaning | Symbol | Meaning |
 |---|---|---|---|
@@ -69,6 +71,8 @@ Console.WriteLine(Regex.Replace("a1b22c333", @"\d+", "#"));          // a#b#c#
 Console.WriteLine(string.Join("|", Regex.Split("a1b22c", @"\d+")));  // a|b|c
 ```
 
+`( )` is a grouping construct: it captures the matched text, numbered from 1. `(?<month>...)` captures into a named group.
+
 | Method | Returns |
 |---|---|
 | `IsMatch` | `bool` |
@@ -100,13 +104,15 @@ foreach (Match film in csv.Matches(films))
 
 This pattern expects no spaces after the commas.
 
+`films` is a raw string literal (`"""`): quotes inside need no escaping. The pattern uses a noncapturing group `(?:...)`, a zero-width positive lookahead assertion `(?=...)`, and the alternation construct `(?(1)yes|no)`: match *yes* if group 1 matched, else *no*.
+
 ## Performance: source-generated regex
 
 | Way | Cost |
 |---|---|
 | `new Regex(pattern)` | Parsed at run time, then interpreted |
 | `new Regex(pattern, RegexOptions.Compiled)` | Slower to create (compiled to IL, then JIT). Faster to run many times |
-| `[GeneratedRegex]` (.NET 7+) | Code generated at build time. No run-time parse or compile |
+| `[GeneratedRegex]` (.NET 7+) | Code generated at build time by a source generator. No run-time parse or compile |
 
 ```csharp
 using System.Text.RegularExpressions;
@@ -166,6 +172,7 @@ Console.WriteLine(DigitsOnlyMethod().IsMatch("12a"));  // False
 ## Sources
 
 - [Regular expression source generators](https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-source-generators)
-- [Regular expression language quick reference](https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference)
+- [Regular expression language quick reference](https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference) (anchors, character classes, character escapes, grouping and alternation constructs)
+- [Verbatim string literal](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/verbatim) and [raw string literal](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/raw-string)
 - Price (2025), *C# 14 and .NET 10*, ch. 8: digits example p. 423–424; performance p. 424; syntax tables p. 424–426; CSV split p. 426–428; `[StringSyntax]` p. 428–431; compiled and `[GeneratedRegex]` p. 431–433.
 - C# 13 requirement for partial properties confirmed by the compiler (`LangVersion=12`). All snippets run on .NET 10 SDK 10.0.115.

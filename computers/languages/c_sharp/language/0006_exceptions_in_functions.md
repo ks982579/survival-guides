@@ -43,7 +43,7 @@ static void Withdraw(string accountName, decimal amount)
 | `Withdraw(null!, 10)` | `ArgumentNullException`: `Value cannot be null. (Parameter 'accountName')` |
 | `Withdraw("Ada", 0)` | `amount ('0') must be a non-negative and non-zero value. (Parameter 'amount')` then `Actual value was 0.` |
 
-The parameter name is filled in without `nameof`.
+The parameter name is filled in without `nameof`. `null!` uses the **null-forgiving operator** `!`: it suppresses nullable warnings and has no effect at run time.
 
 | Exception | Guard methods |
 |---|---|
@@ -98,6 +98,8 @@ void Load()
 
 On failure: set the `out` parameter to `default` and return `false`.
 
+`out int age` in the call is an **`out` variable declaration**: it declares a new `int age` right there. No separate `int age;` line needed.
+
 ```csharp
 if (TryParseAge("42", out int age)) Console.WriteLine(age); // 42
 Console.WriteLine(TryParseAge("x", out int bad));           // False
@@ -151,6 +153,8 @@ The compiler enforces the assignment. Return without setting `value`: `error CS0
 
 ## Sources
 
+- [Method parameters: `out` parameter modifier](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/method-parameters) ("`out` variable declarations")
+- [Null-forgiving operator](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/null-forgiving) (no effect at run time)
 - Price (2025), *C# 14 and .NET 10*, ch. 4: usage vs execution errors p. 207; common exceptions p. 207; guard clauses (Table 4.2) p. 208; call stack pp. 209–212; where to catch and rethrowing pp. 212–214; tester-doer and try patterns pp. 214–215.
 - Guard clause messages, `InnerException`, the stack trace, and CS0177 confirmed by running. Stack trace paths shortened.
 - All snippets run on .NET 10.0.15 (SDK 10.0.115).

@@ -62,7 +62,7 @@ static decimal CalculateTax(decimal amount, string regionCode) => amount * 0.2M;
 
 ## Expression bodies and recursion
 
-`=>` replaces `{ return ...; }` for a single expression. A recursive function calls itself.
+`=>` replaces `{ return ...; }` for a single expression. This is an **expression body definition**. A recursive function calls itself.
 
 ```csharp
 Console.WriteLine(Factorial(12).ToString("N0")); // 479,001,600
@@ -85,6 +85,7 @@ static int Fib(uint term) => term switch
 };
 ```
 
+- `Fib`'s body is a **`switch` expression**. `_` is the **discard pattern**: it matches anything. `throw` in an arm is a **`throw` expression**.
 - Without `checked`, `13!` wraps silently to `1,932,053,504`. See [overflow](0004_casting_and_exceptions.md).
 - Each call uses stack memory. Too deep recursion ends in `Stack overflow.` and the process dies. `try`/`catch` cannot catch it. Prefer a loop when depth can be large.
 - `uint` parameters reject negative arguments at compile time. `int` plus a thrown exception rejects them at run time.
@@ -142,6 +143,10 @@ Not allowed on local functions. With `GenerateDocumentationFile` on: `warning CS
 
 ## Sources
 
+- [Named and optional arguments](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments) (names: named argument, optional parameter)
+- [Lambda operator: expression body definition](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/lambda-operator) (allowed on methods and local functions)
+- [switch expression](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/switch-expression) (arms, discard pattern)
+- [`throw` expression](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/exception-handling-statements) (allowed in an expression-bodied method)
 - Price (2025), *C# 14 and .NET 10*, ch. 4: top-level functions and generated code pp. 173–176; `partial class Program` and namespace warning pp. 176–178; optional and named parameters pp. 178–180; parameters vs arguments pp. 180–182; return values p. 182; recursion and `checked` pp. 186–189; XML comments pp. 189–190; expression-bodied functions pp. 191–193.
 - Compiler errors and warnings shown are real output from the .NET 10 SDK (10.0.115). CS0103, CS1737, CS8323, CS1587, and the stack overflow confirmed by running.
 - All snippets run on .NET 10.0.15.

@@ -53,6 +53,8 @@ record Product(string Name, string Category, decimal Price);
 
 Each group is an `IGrouping<TKey, TElement>`: a `Key` plus the items.
 
+`into g` declares `g`, one group per category. This is a continuation: the range variable `p` ends there. The `p` in `g.Sum(p => p.Price)` is a new lambda parameter.
+
 ### `GroupBy` vs `ToLookup`
 
 ```csharp
@@ -117,6 +119,8 @@ categories.RightJoin(products, c => c.Id, p => p.CategoryId, (c, p) => $"{c?.Nam
 // Beverages:Chai, Beverages:Chang, Seafood:Konbu, [NONE]:Orphan
 ```
 
+In query syntax, `join p in products` declares a second range variable `p`. Keys are compared with the `equals` keyword, not `==`. `join ... into` makes a group join (`GroupJoin`).
+
 | Join | Keeps unmatched outer (Dummy) | Keeps unmatched inner (Orphan) |
 |---|---|---|
 | `Join` | No | No |
@@ -174,6 +178,8 @@ categories
 ## Sources
 
 - [Introduction to LINQ queries](https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/introduction-to-linq-queries) (`GroupBy` and `Join` deferred, `ToLookup` immediate)
+- [into](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/into) (temporary identifier, continuation) and [Query expression basics](https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/query-expression-basics) (range variable scope ends at a continuation)
+- [join clause](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/join-clause) (`equals` keyword; `join ... into` is a group join, translates to `GroupJoin`)
 - API "Applies to" ranges on learn.microsoft.com: [CountBy](https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.countby) and [AggregateBy](https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.aggregateby) from .NET 9; [LeftJoin](https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.leftjoin) and [RightJoin](https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.rightjoin) from .NET 10; [DistinctBy](https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.distinctby) and [MinBy](https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.minby) from .NET 6.
 - Price (2025), *C# 14 and .NET 10*, ch. 11: `...By` methods, `CountBy`/`AggregateBy` (.NET 9), `LeftJoin`/`RightJoin` (.NET 10) in Table 11.1 p. 570; sets, `DistinctBy`, `Zip` pp. 583–585; `Join`, `GroupJoin`, `ToLookup` pp. 596–602; `GroupBy` vs `ToLookup` pp. 603–604; left and right joins pp. 604–605.
 - All snippets run on .NET 10 SDK 10.0.115. Outputs and the `ToDictionary` exception message copied from the run.

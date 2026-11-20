@@ -21,12 +21,12 @@ See [functions](0005_functions.md#parameters-and-arguments).
 
 ## `in`, `ref`, `out`
 
-| Modifier | Passes | Method can change it? | Caller sees change? |
-|---|---|---|---|
-| none | a copy of the value | yes (the copy) | no |
-| `in` | a read-only reference | no | n/a |
-| `ref` | a reference | yes | yes |
-| `out` | a reference | must assign before returning | yes |
+| Modifier | Name | Passes | Method can change it? | Caller sees change? |
+|---|---|---|---|---|
+| none | pass by value | a copy of the value | yes (the copy) | no |
+| `in` | `in` parameter modifier | a read-only reference | no | n/a |
+| `ref` | `ref` parameter modifier | a reference | yes | yes |
+| `out` | `out` parameter modifier | a reference | must assign before returning | yes |
 
 ```csharp
 int a = 10, b = 20, c = 30;
@@ -42,6 +42,8 @@ public void Pass(int w, in int x, ref int y, out int z)
 }
 ```
 
+`out int d` is an **`out` variable declaration**: it declares a new `int d` in the call itself.
+
 ```csharp
 void InX(in int x) { x++; }
 // error CS8331: Cannot assign to variable 'x' or use it as the right hand side of a ref assignment because it is a readonly variable
@@ -51,7 +53,7 @@ void OutZ(out int z) { }
 
 ## `params`
 
-Variable number of arguments. One per method, and it must be last (`error CS0231: A params parameter must be the last parameter in a parameter list`).
+The **`params` modifier**: variable number of arguments. One per method, and it must be last (`error CS0231: A params parameter must be the last parameter in a parameter list`).
 
 ```csharp
 Console.WriteLine(p.Sum(3, 6, 1, 2));   // 12
@@ -86,7 +88,9 @@ static (string, int) GetFruit() => ("Apples", 5);
 static (string Name, int Number) GetNamedFruit() => (Name: "Apples", Number: 5);
 ```
 
-Alias a tuple type (C# 12+). Goes at the top of the file with the other `using` directives:
+Inferring element names from the source is called **tuple projection initializers**.
+
+Alias a tuple type with a **using alias directive** (C# 12+). Goes at the top of the file with the other `using` directives:
 
 ```csharp
 using Fruit = (string Name, int Number);
@@ -101,6 +105,8 @@ Console.WriteLine(aliased.Name); // Apples
 (string fruitName, int count) = GetFruit();  // split a tuple into variables
 Console.WriteLine($"{fruitName} {count}");   // Apples 5
 ```
+
+This is a **deconstruction declaration**: it declares two new variables, `fruitName` and `count`. `var (a, b) = ...` does the same with inferred types.
 
 Any type can be deconstructed if it has a `Deconstruct` method with `out` parameters. It is called implicitly.
 
@@ -189,7 +195,7 @@ partial int NoMod();
 
 Not allowed on static constructors, finalizers, or overloaded operators.
 
-The implementing part of a partial property cannot be an auto-property (`{ get; set; }`). It needs a body, e.g. using `field`:
+The implementing part of a partial property cannot be an auto-property (**automatically implemented property**, `{ get; set; }`). It needs a body, e.g. using `field`:
 
 ```csharp
 public partial class C { public partial string Name { get; set; } }
@@ -236,6 +242,11 @@ public partial class C { public partial string Name { get => field ?? "none"; se
 
 ## Sources
 
+- [Method parameters and modifiers](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/method-parameters) (pass by value; `in`, `ref`, `out` parameter modifiers; `out` variable declarations; `params` modifier)
+- [Tuple types](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-tuples) (tuple projection initializers; deconstruction declaration)
+- [Deconstructing tuples and other types](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/patterns/deconstruct) (`Deconstruct` overloads must differ in arity)
+- [`using` alias directive](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/using-directive) (aliases for tuple types)
+- [Properties](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/properties) (automatically implemented property; partial property implementation)
 - [Partial members](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/partial-member) (when an implementation is optional; members not allowed; partial property implementation not auto)
 - Price (2025), *C# 14 and .NET 10*, ch. 5: methods pp. 249–250; overloading p. 251; optional and named parameters pp. 251–254; `in`/`ref`/`out` pp. 254–256; `params` pp. 256–257; tuples pp. 257–259; tuple aliases p. 260; deconstruction pp. 260–262; local functions pp. 262–263; partial types and methods pp. 263–265; partial members table pp. 272–273.
 - Version tags confirmed by compiling with the previous `LangVersion`: params collections (CS9202 on C# 12), tuple alias (CS9058 on C# 11), partial properties (CS8703 on C# 12), partial constructors (CS9260 on C# 13).

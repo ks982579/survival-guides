@@ -21,7 +21,7 @@ dict.Add("four", "Delta");                  // error CS1503: Argument 1: cannot 
 - Avoid `System.Collections` (non-generic). Use `System.Collections.Generic`.
 - Naming: one type parameter is `T`. Several get a `T` prefix: `TKey`, `TValue`.
 
-A generic method with a constraint:
+A generic method with a **generic type constraint** (`where` clause):
 
 ```csharp
 Console.WriteLine(Largest([3, 9, 4]));       // 9
@@ -52,7 +52,7 @@ static int CountChars(string text) => text.Length;
 delegate int LengthOf(string s);      // a type: goes after top-level statements
 ```
 
-Delegates are multicast. One delegate can hold several methods (its invocation list).
+Delegates are multicast (a **multicast delegate**). One delegate can hold several methods (its invocation list). `+=` (addition assignment operator) adds a method; `-=` (subtraction assignment operator) removes one.
 
 ```csharp
 Notify n = A;
@@ -117,7 +117,9 @@ class Person
 }
 ```
 
-`?.Invoke` skips the call when there are no subscribers. `harry.Shout = Harry_Shout;` or `harry.Shout(...)` from outside `Person` gives `error CS0070: The event 'Person.Shout' can only appear on the left hand side of += or -= (except when used from within the type 'Person')`.
+`sender is not Person p` is a negated (`not`) declaration pattern. It declares `p`, assigned only when `sender` is a `Person`, so `p` is usable after the `return`.
+
+`?.Invoke` (null-conditional operator) skips the call when there are no subscribers. `harry.Shout = Harry_Shout;` or `harry.Shout(...)` from outside `Person` gives `error CS0070: The event 'Person.Shout' can only appear on the left hand side of += or -= (except when used from within the type 'Person')`.
 
 ## Questions
 
@@ -153,6 +155,7 @@ class Person
 
 ## Sources
 
-- [Using delegates](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/using-delegates) (multicast order, exceptions, return value of last method)
+- [Using delegates](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/using-delegates) (multicast order, exceptions, return value of last method; `+=`/`-=` operator names)
+- Microsoft Learn names: [where (generic type constraint)](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/where-generic-type-constraint), [multicast delegates](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/how-to-combine-delegates-multicast-delegates), [negation `not` pattern and declaration pattern](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/patterns), [null-conditional operator with delegate `Invoke`](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/member-access-operators)
 - Price (2025), *C# 14 and .NET 10*, ch. 6: generics pp. 303–306; delegates pp. 306–309; `EventHandler` and `EventArgs.Empty` pp. 308–309; handling delegates pp. 309–312; `event` keyword and `+=` pp. 312–313.
 - All snippets and errors from runs on .NET SDK 10.0.115.

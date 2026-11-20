@@ -90,7 +90,7 @@ leaky.Dispose();
 Console.WriteLine(new FileInfo("leaky.txt").Length); // 8
 ```
 
-Disposing a helper also disposes the stream it wraps. Pass `leaveOpen: true` to keep it open:
+Disposing a helper also disposes the stream it wraps. Pass the named argument `leaveOpen: true` to keep it open:
 
 ```csharp
 var ms = new MemoryStream();
@@ -100,7 +100,7 @@ using (var w4 = new StreamWriter(ms)) w4.Write("d");
 Console.WriteLine(ms.CanRead); // False  disposed with the writer
 ```
 
-`using` has two meanings: `using System.IO;` imports a namespace. `using (x) { }` disposes `x`.
+`using` has two meanings: `using System.IO;` (using directive) imports a namespace. `using (x) { }` (using statement) disposes `x`.
 
 ## Compression
 
@@ -137,6 +137,8 @@ using (StreamReader r = new(gz))
 ```
 
 Stacked `using` statements without braces each cover the next statement. Disposal runs inner to outer.
+
+`new(file, ...)` with no type name is target-typed `new`: the type comes from the declared variable.
 
 ZIP archives: `ZipFile` and `ZipArchive`, same namespace. .NET 10 adds async versions such as `ZipFile.ExtractToDirectoryAsync` and `ZipFile.CreateFromDirectoryAsync`.
 
@@ -199,5 +201,9 @@ Offsets count bytes, not characters. `é` and `£` take 2 bytes each in UTF-8, s
 ## Sources
 
 - [CompressionLevel](https://learn.microsoft.com/en-us/dotnet/api/system.io.compression.compressionlevel)
+- [using statement](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using) (using statement vs using declaration)
+- [using directive](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/using-directive)
+- [new operator](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/new-operator) (target-typed `new`)
+- [Named and optional arguments](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments)
 - Price, M. J. (2025). *C# 14 and .NET 10*, ch. 9: `Stream` members Table 9.3 pp. 475–476; storage, function, helper streams Tables 9.4–9.6 pp. 476–477; pipeline p. 478; `Close`/`Dispose` pp. 478, 482–483; `using` pp. 483–485; gzip and Brotli pp. 485–489; async ZIP APIs (.NET 10) pp. 489–490; `RandomAccess` (.NET 6+) pp. 490–491.
 - All snippets run on .NET 10 (SDK 10.0.115), Linux. Run-verified: unflushed writer leaves the file at 0 bytes, `leaveOpen`, `NotSupportedException` on write to a read-only stream, compressed sizes, byte offsets in `RandomAccess`.

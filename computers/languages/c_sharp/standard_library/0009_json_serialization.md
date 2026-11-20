@@ -13,7 +13,7 @@ Serialization turns a live object graph into bytes in a format such as JSON or X
 | `JsonSchemaExporter` (.NET 9+) | `System.Text.Json.Schema` |
 | `XmlSerializer`, `[XmlAttribute]` | `System.Xml.Serialization` |
 
-File-based apps: reflection-based serialization throws `InvalidOperationException: Reflection-based serialization has been disabled for this application`. Add `#:property PublishAot=false`. See [general info](../0000_general_info.md).
+File-based apps: reflection-based serialization (the other mode is source generation) throws `InvalidOperationException: Reflection-based serialization has been disabled for this application`. Add `#:property PublishAot=false`. See [general info](../0000_general_info.md).
 
 Newtonsoft.Json (Json.NET) is a separate NuGet package. `System.Text.Json` ships with .NET.
 
@@ -48,12 +48,14 @@ public class Book
 }
 ```
 
+`new("C# 14 and .NET 10") { Author = ... }`: target-typed `new` calls the constructor, then the object initializer `{ ... }` sets the members.
+
 Defaults:
 
 | Default | Change with |
 |---|---|
 | Public properties only. Fields ignored. | `[JsonInclude]` on a member, or `IncludeFields = true` |
-| Names match the .NET names (`Title`) | `PropertyNamingPolicy = JsonNamingPolicy.CamelCase`, or `[JsonPropertyName("x")]` |
+| Names match the .NET names (`Title`) | A naming policy: `PropertyNamingPolicy = JsonNamingPolicy.CamelCase`. Or `[JsonPropertyName("x")]` |
 | Name matching is case-sensitive when reading | `PropertyNameCaseInsensitive = true` |
 | Minified, no whitespace | `WriteIndented = true` |
 | Uses a public parameterless constructor | A class whose only constructor has parameters uses that one (parameter names must match property names) |
@@ -80,7 +82,7 @@ Console.WriteLine(JsonSerializer.Serialize(book, options));
 // }
 ```
 
-Case sensitivity bites on input from JavaScript (camelCase):
+Case sensitivity bites on input from JavaScript (camelCase). `"""..."""` is a raw string literal: `"` inside needs no escaping.
 
 ```csharp
 string camel = """{"title":"T","author":"A"}""";
@@ -112,6 +114,8 @@ public class Tagged
 ## Files and streams
 
 `SerializeAsync` and `DeserializeAsync` work on a `Stream` directly. JSON is written as UTF-8.
+
+`await using` is the async using statement: when control leaves the block, it awaits `DisposeAsync`.
 
 ```csharp
 List<Book> list = [new("A"), new("B")];
@@ -219,5 +223,11 @@ Without the parameterless constructor: `InvalidOperationException: Person cannot
 - [Configure JsonSerializerOptions](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/configure-options) (web defaults, `JsonSerializerOptions.Web` .NET 9+, reuse instances)
 - [Immutable types](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/immutability) (constructor selection)
 - [File-based apps](https://learn.microsoft.com/en-us/dotnet/core/sdk/file-based-apps)
+- [Source-generation modes](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/source-generation-modes) (reflection mode vs source-generation mode)
+- [Customize property names](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/customize-properties) (naming policy)
+- [Object and collection initializers](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/object-and-collection-initializers)
+- [new operator](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/new-operator) (target-typed `new`)
+- [Raw string literals](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/raw-string)
+- [using statement](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using) and [Implement a DisposeAsync method](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-disposeasync) (`await using` calls `DisposeAsync`)
 - Price, M. J. (2025). *C# 14 and .NET 10*, ch. 9: object graph, serialization pp. 494–495; `XmlSerializer`, parameterless constructor, `[XmlAttribute]` pp. 495–501; Json.NET pp. 501–502; `System.Text.Json` pp. 502–504; `JsonSchemaExporter` (.NET 9) pp. 504–505; options and `[JsonInclude]` pp. 507–510.
 - All snippets run on .NET 10 (SDK 10.0.115), Linux, with `#:property PublishAot=false`. Without it: the `InvalidOperationException` quoted above.

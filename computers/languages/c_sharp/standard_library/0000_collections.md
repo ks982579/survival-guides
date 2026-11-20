@@ -12,7 +12,7 @@
 - `List<T>`, `Dictionary`, `HashSet<T>`, the sorted collections, and `LinkedList<T>` implement `ICollection<T>`: `Count`, `Add`, `Remove`, `Contains`, `Clear`.
 - `Stack<T>` and `Queue<T>` do not implement `ICollection<T>` (no `Add`). They have `Count` and work with `foreach`.
 - `PriorityQueue` is not enumerable. `foreach` over its `UnorderedItems`.
-- Initialize with collection expressions `[1, 2, 3]` (C# 12+): see [arrays](../language/0003_arrays.md). A `Dictionary` takes only the empty `[]`; items give `error CS9215`. Use an initializer `new() { ["k"] = v }`.
+- Initialize with collection expressions `[1, 2, 3]` (C# 12+): see [arrays](../language/0003_arrays.md). A `Dictionary` takes only the empty `[]`; items give `error CS9215`. Use a collection initializer with indexed elements: `new() { ["k"] = v }`.
 
 ## Pick one
 
@@ -52,6 +52,7 @@ Console.WriteLine(string.Join(",", cities));  // Paris,Rome,Sydney
 - Bad index throws `ArgumentOutOfRangeException` (arrays throw `IndexOutOfRangeException`).
 - `Sort()` on your own type needs `IComparable<T>` or a comparer.
 - Prefer `List<T>` members (`TrueForAll`, `Count`) over the LINQ equivalents (`All()`, `Count()`). Class methods are generally faster.
+- `c => c.Length > 3` is a lambda expression: an anonymous function with input parameter `c`.
 
 ## Dictionary&lt;TKey, TValue&gt;
 
@@ -86,6 +87,8 @@ Console.WriteLine();
 | `TryGetValue(key, out v)` | `false` | `true`, sets `v` |
 
 - Not ordered. Do not rely on enumeration order.
+- `out string? def` is an `out` variable declaration: it declares `def` inside the argument list. `TryGetValue` assigns it.
+- `var (key, value)` is a deconstruction: `KeyValuePair` has a `Deconstruct` method, so each item splits into two new variables.
 - `.Keys` and `.Values` give the keys and values.
 
 ## HashSet&lt;T&gt;
@@ -144,6 +147,7 @@ Console.WriteLine(new Queue<int>().TryDequeue(out _)); // False  empty, no excep
 | `Queue<T>` | `Enqueue` | `Dequeue` | `Peek` |
 
 - `Pop`, `Dequeue`, `Peek` on an empty collection throw `InvalidOperationException`. Use `TryPop`, `TryDequeue`, `TryPeek`.
+- `out _` is a discard: the value is not needed, only the `bool`.
 
 ## PriorityQueue&lt;TElement, TPriority&gt; (.NET 6+)
 
@@ -245,6 +249,11 @@ static void Increment(OrderedDictionary<string, int> counts, string key)
 ## Sources
 
 - [Collections and data structures](https://learn.microsoft.com/en-us/dotnet/standard/collections/)
+- [Object and collection initializers](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/object-and-collection-initializers) ("indexed elements" in a collection initializer)
+- [Method parameters](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/method-parameters) ("`out` variable declarations")
+- [Deconstructing tuples and other types](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/patterns/deconstruct) (`KeyValuePair` supports deconstruction)
+- [Discards](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/patterns/discards) (`out _`)
+- [Lambda expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/lambda-expressions)
 - [PriorityQueue&lt;TElement, TPriority&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.priorityqueue-2) (min-heap, no FIFO guarantee for equal priorities)
 - [OrderedDictionary&lt;TKey, TValue&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ordereddictionary-2) (.NET 9+, by key or index)
 - Price (2025), *C# 14 and .NET 10*, ch. 8: namespaces p. 433–434; interfaces p. 434–436; lists p. 435–438; dictionaries p. 439–442; sets p. 442–443; stacks and queues p. 443–446; add/remove table p. 447; sorting and sorted collections p. 447–449; specialized p. 449.

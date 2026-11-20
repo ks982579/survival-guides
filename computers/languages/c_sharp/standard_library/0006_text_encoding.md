@@ -10,7 +10,7 @@ Turn strings into bytes and back with `Encoding` (`System.Text`), and choose the
 |---|---|---|
 | ASCII | `Encoding.ASCII` | 1 (7 bits). Only 128 code points. |
 | UTF-8 | `Encoding.UTF8` | 1 to 4 |
-| UTF-16 | `Encoding.Unicode` | 2 or 4 (one or two 16-bit units) |
+| UTF-16 | `Encoding.Unicode` | 2 or 4 (one or two 16-bit code units; two = a surrogate pair) |
 | UTF-32 | `Encoding.UTF32` | 4. Fixed length. |
 | Latin-1 | `Encoding.Latin1` | 1 |
 | UTF-7 | `Encoding.UTF7` | Obsolete. Insecure. Compiler warns `SYSLIB0001`. |
@@ -41,7 +41,8 @@ Console.WriteLine(Convert.ToHexString(Encoding.UTF8.GetBytes("é"))); // C3A9
 
 - ASCII cannot store `é` or `£`. It writes `?` (byte 63). The data is lost.
 - UTF-8 needs 2 bytes each for `é` and `£`: 12 bytes for 10 characters.
-- `string.Length` counts UTF-16 `char`s, not bytes.
+- `string.Length` counts UTF-16 `char`s (code units), not bytes.
+- `{e.WebName,-10}`: `-10` is the width component of the interpolated string. Negative = left-aligned, padded to at least 10 characters.
 
 ## Encoding in files
 
@@ -56,6 +57,8 @@ File.WriteAllText("utf8bom.txt", "é", Encoding.UTF8);
 Console.WriteLine(new FileInfo("utf8bom.txt").Length); // 5  3-byte BOM + 2 bytes
 Console.WriteLine(File.ReadAllText("utf16.txt"));      // é  BOM detected on read
 ```
+
+`using (...) w.Write(...);` is a using statement with one statement as its body: the writer is disposed after that statement, before `Length` is read. See [streams](0008_streams_and_compression.md).
 
 | Writer | Encoding | BOM |
 |---|---|---|
@@ -104,5 +107,8 @@ Pick an encoding the other system expects. If you get to choose, pick the one wi
 
 - [Encoding.Default](https://learn.microsoft.com/en-us/dotnet/api/system.text.encoding.default) (UTF-8 on .NET Core and later; active code page on .NET Framework)
 - [StreamWriter constructor](https://learn.microsoft.com/en-us/dotnet/api/system.io.streamwriter.-ctor) (default UTF-8 without BOM, unlike `Encoding.UTF8`)
+- [Introduction to character encoding in .NET](https://learn.microsoft.com/en-us/dotnet/standard/base-types/character-encoding-introduction) (code unit, surrogate pair)
+- [String interpolation](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/interpolated) (width component: negative = left-aligned)
+- [using statement](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using)
 - Price, M. J. (2025). *C# 14 and .NET 10*, ch. 9: encodings Table 9.7, UTF-7 warning, UTF-16 internal pp. 491–494; encoding in `StreamReader`/`StreamWriter` p. 494.
 - All snippets run on .NET 10 (SDK 10.0.115), Linux. Run-verified: byte counts, `?` substitution, BOM sizes, `Encoding.Default.WebName` = `utf-8`, `SYSLIB0001` warning for `Encoding.UTF7`.

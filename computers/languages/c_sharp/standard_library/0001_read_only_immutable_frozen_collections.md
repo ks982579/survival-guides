@@ -103,7 +103,7 @@ Console.WriteLine(ImmutableArray<int>.Empty.Length);       // 0
 |---|---|---|---|
 | `Enumerable.Empty<T>()` | `IEnumerable<T>` | No | No |
 | `new List<T>()`, `ToList()` | `List<T>` | Yes | Yes |
-| `new T[] { ... }`, `[]` | `T[]` | Items yes, size no | Yes |
+| `new T[] { ... }`, `[]` (collection expression) | `T[]` | Items yes, size no | Yes |
 | `ImmutableArray<T>.Empty` | `ImmutableArray<T>` | No | No |
 
 ## Presize with EnsureCapacity
@@ -152,6 +152,7 @@ Available on `StringBuilder`, `List<T>`, `Dictionary`, `HashSet<T>`, `Queue<T>`,
 ## Sources
 
 - [System.Collections.Frozen](https://learn.microsoft.com/en-us/dotnet/api/system.collections.frozen)
+- [Collection expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/collection-expressions)
 - [System.Collections.Immutable](https://learn.microsoft.com/en-us/dotnet/api/system.collections.immutable)
 - Price (2025), *C# 14 and .NET 10*, ch. 8: read-only lists p. 438–439; read-only, immutable, frozen p. 449–454; `ReadOnlySet<T>` p. 454; presizing p. 456; passing collections p. 456–457; returning collections p. 457–459 (Table 8.16).
 - View vs copy behaviour, `IsReadOnly`, `NotSupportedException` from a frozen dictionary via `IDictionary`, and `EnsureCapacity` return value confirmed by run. All snippets run on .NET 10 SDK 10.0.115.

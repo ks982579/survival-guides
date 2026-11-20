@@ -1,6 +1,6 @@
 # C# Files and Paths
 
-Build paths, manage directories and files, and read file info. All types here live in `System.IO` (implicit using) except `Environment` (`System`).
+Build paths, manage directories and files, and read file info. All types here live in `System.IO` (implicit using directive) except `Environment` (`System`).
 
 ## Paths: `Path`
 
@@ -74,6 +74,8 @@ Console.WriteLine(File.Exists(file));              // True
 File.Copy(file, Path.ChangeExtension(file, ".bak"), overwrite: true);
 ```
 
+`["Line 3", "Line 4"]` is a collection expression. `overwrite: true` is a named argument.
+
 | Method | Returns | Note |
 |---|---|---|
 | `ReadAllText` / `ReadAllLines` | `string` / `string[]` | Loads the whole file into memory. |
@@ -97,6 +99,8 @@ Streams returned by these must be disposed. See [streams](0008_streams_and_compr
 ```csharp
 using FileStream fs = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read);
 ```
+
+This is a using declaration: `fs` is disposed at the end of the enclosing scope.
 
 | Enum | Controls | Example values |
 |---|---|---|
@@ -184,5 +188,9 @@ Console.WriteLine(info.Exists); // False
 - [Path.Combine](https://learn.microsoft.com/en-us/dotnet/api/system.io.path.combine) (rooted later argument resets the path; use `Join` for user input)
 - [File.ReadLines](https://learn.microsoft.com/en-us/dotnet/api/system.io.file.readlines) (vs `ReadAllLines`)
 - [File.Delete](https://learn.microsoft.com/en-us/dotnet/api/system.io.file.delete) (missing file: no exception)
+- [using statement](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/using) (using declaration disposes at end of scope)
+- [using directive](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/using-directive) (implicit `global using` directives)
+- [Collection expressions](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/collection-expressions)
+- [Named and optional arguments](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments)
 - Price, M. J. (2025). *C# 14 and .NET 10*, ch. 9: separators p. 466; `Directory`, `Path.Exists` .NET 7+ pp. 468–469; `File` pp. 470–471; `Path` methods, `GetTempFileName` vs `GetRandomFileName` p. 472; `FileInfo`/`DirectoryInfo` Table 9.1 pp. 472–473; `FileMode`/`FileAccess`/`FileShare`, `File` Table 9.2 pp. 473–475.
 - All snippets run on .NET 10 (SDK 10.0.115), Linux. Run-verified: `Combine` vs `Join`, `CreateDirectory` twice, non-empty `Delete` error, `Copy` without `overwrite` throws `IOException`, `Delete` on a missing file does not throw, `CreateNew` on an existing file throws, stale `Exists` until `Refresh()`, `Personal` == `MyDocuments`.
