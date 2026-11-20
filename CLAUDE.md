@@ -8,6 +8,8 @@ Personal study notes and cheatsheets made public (see `README.md`). It holds onl
 
 The notes are written to be read in **Obsidian**. They use Obsidian callouts (`> [!type]`) and LaTeX math (`$...$`, `$$...$$`), so keep that syntax intact when editing.
 
+When writing new guide pages, use the `writing-survival-guides` skill (`.claude/skills/writing-survival-guides/`).
+
 ## Layout
 
 - `computers/`: the bulk of the content.
