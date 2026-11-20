@@ -16,7 +16,7 @@ c_sharp/
 ├── language/              # C# itself: keywords, syntax, types, OOP, async
 │   └── 0000_syntax.md
 ├── standard_library/      # .NET runtime libraries: System.*
-│   └── 0000_overview.md
+│   └── 0000_collections.md
 └── packages/              # NuGet packages
     └── 0000_using_nuget.md
 ```
@@ -34,7 +34,7 @@ Where a topic goes:
 ## Ordering
 
 - `language/0000_syntax.md` is a compact cheatsheet. The author mostly knows syntax already.
-- `standard_library/`: order by how often it is used, not by namespace. Rough order: collections, LINQ, strings, files and IO, dates and times, then the rest.
+- `standard_library/`: order by how often it is used, not by namespace. Rough order: collections, LINQ, strings, files and IO, dates and times, then the rest. No overview page: starts at `0000_collections.md`.
 - `packages/`: `0000_using_nuget.md` first, then one page per package.
 
 ## Running examples
@@ -50,7 +50,7 @@ dotnet run example.cs
 - Run in the scratchpad directory, never in the repo.
 - When a page shows a fragment from a larger example, run the full example first.
 - File-based apps default to AOT settings: reflection-based JSON throws at run time. Add `#:property PublishAot=false` when needed.
-- A file with top-level statements cannot declare a namespace (CS0116). To demo namespaces, use a `class Program` with `static void Main()`.
+- A file with top-level statements cannot use a file-scoped namespace (CS0116 before, CS8956 after). A block-scoped `namespace X { }` after the statements works. To demo file-scoped namespaces, use a `class Program` with `static void Main()`.
 - `#:include` (multi-file) needs SDK 10.0.300+. Not available on 10.0.1xx.
 
 ## Checking version tags

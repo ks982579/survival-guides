@@ -86,7 +86,7 @@ File-based apps are set up for native AOT by default. Some reflection-based code
 Read in this order:
 
 1. `language/`: C# itself. Keywords, syntax, types, object-oriented programming, async. Start at [0000_syntax.md](language/0000_syntax.md).
-2. `standard_library/`: the .NET libraries that ship with .NET (`System.*`). Collections, LINQ, strings, files, dates.
+2. `standard_library/`: the .NET libraries that ship with .NET (`System.*`). Collections, LINQ, strings, files, dates. Start at [0000_collections.md](standard_library/0000_collections.md).
 3. `packages/`: NuGet packages, installed with `dotnet add package`.
 
 Where a topic goes:

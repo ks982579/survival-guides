@@ -38,7 +38,7 @@ class Program
 }
 ```
 
-- A file with top-level statements cannot also have a namespace declaration. Otherwise: `error CS0116: A namespace cannot directly contain members such as fields, methods or statements`.
+- A file with top-level statements cannot use a file-scoped namespace. Before the statements: `error CS0116: A namespace cannot directly contain members such as fields, methods or statements`. After them: `error CS8956: File-scoped namespace must precede all other members in a file.` A block-scoped `namespace MyApp { ... }` after the statements is fine.
 - `global using System.Text;` (C# 10+) imports the namespace into every file in the project.
 - **Implicit usings** (.NET 6+ SDK feature, not a C# feature): new projects get global `using` directives for `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading`, `System.Threading.Tasks`. That is why `Console` works without `using System;`. Controlled by the `ImplicitUsings` MSBuild property.
 
