@@ -79,11 +79,13 @@ Console.WriteLine(TimeSpan.FromDays(1).Humanize()); // 1 day
 
 Turn it into a normal project: `dotnet project convert hello.cs`.
 
+File-based apps are set up for native AOT by default. Some reflection-based code fails at run time. For example, `JsonSerializer.Serialize` throws `InvalidOperationException: Reflection-based serialization has been disabled for this application`. Fix: `#:property PublishAot=false`.
+
 ## Guide map
 
 Read in this order:
 
-1. `language/`: C# itself. Keywords, syntax, types, object-oriented programming, async.
+1. `language/`: C# itself. Keywords, syntax, types, object-oriented programming, async. Start at [0000_syntax.md](language/0000_syntax.md).
 2. `standard_library/`: the .NET libraries that ship with .NET (`System.*`). Collections, LINQ, strings, files, dates.
 3. `packages/`: NuGet packages, installed with `dotnet add package`.
 

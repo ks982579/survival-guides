@@ -49,6 +49,20 @@ dotnet run example.cs
 - Packages in a single file: `#:package Humanizer@2.14.1` at the top of the file.
 - Run in the scratchpad directory, never in the repo.
 - When a page shows a fragment from a larger example, run the full example first.
+- File-based apps default to AOT settings: reflection-based JSON throws at run time. Add `#:property PublishAot=false` when needed.
+- A file with top-level statements cannot declare a namespace (CS0116). To demo namespaces, use a `class Program` with `static void Main()`.
+- `#:include` (multi-file) needs SDK 10.0.300+. Not available on 10.0.1xx.
+
+## Checking version tags
+
+Confirm a `(C# N+)` tag by compiling with the version before it:
+
+```csharp
+#:property LangVersion=10
+Console.WriteLine(-16 >>> 28); // error CS8936: Feature 'unsigned right shift' is not available in C# 10.0
+```
+
+Implicit usings can hide this error behind CS8773 on `LangVersion=9` and below. Add `#:property ImplicitUsings=disable` and `using System;` for those.
 
 ## Conventions in snippets
 
