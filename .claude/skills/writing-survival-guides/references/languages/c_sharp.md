@@ -34,6 +34,7 @@ Where a topic goes:
 | Keyword or compiler feature | `language/` | `foreach`, `record`, `async`, pattern matching |
 | Needs `using System.X` (ships with .NET) | `standard_library/` | `List<T>`, LINQ, `File`, `DateTime`, `System.Text.Json` |
 | Needs `dotnet add package` | `packages/` | Newtonsoft.Json, Dapper, Serilog, EF Core |
+| `Microsoft.Extensions.*` (a package in console apps, built in for web apps) | `packages/` | DI, Generic Host, `ILogger` |
 | Web app or service code (`Microsoft.NET.Sdk.Web`) | `asp_net_core/` | middleware, minimal APIs, Blazor |
 | A `dotnet` CLI command or dev tool, not code you import | `tooling/` | `dotnet publish`, native AOT, `dotnet test` |
 

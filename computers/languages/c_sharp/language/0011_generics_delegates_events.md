@@ -119,7 +119,7 @@ class Person
 
 `sender is not Person p` is a negated (`not`) declaration pattern. It declares `p`, assigned only when `sender` is a `Person`, so `p` is usable after the `return`.
 
-`?.Invoke` (null-conditional operator) skips the call when there are no subscribers. `harry.Shout = Harry_Shout;` or `harry.Shout(...)` from outside `Person` gives `error CS0070: The event 'Person.Shout' can only appear on the left hand side of += or -= (except when used from within the type 'Person')`.
+`?.Invoke` (null-conditional operator) skips the call when there are no subscribers. It reads the delegate once, so it is thread-safe: see [synchronization](../standard_library/0013_synchronization.md#other-primitives). Events are the [Observer pattern](../../../software_design/0003_design_patterns_in_csharp.md#observer). `harry.Shout = Harry_Shout;` or `harry.Shout(...)` from outside `Person` gives `error CS0070: The event 'Person.Shout' can only appear on the left hand side of += or -= (except when used from within the type 'Person')`.
 
 ## Questions
 

@@ -23,7 +23,7 @@ Both are static classes with the same helpers (`Ok`, `NotFound`, ...).
 | | `Results.Ok(x)` | `TypedResults.Ok(x)` |
 |---|---|---|
 | Return type | `IResult` | `Ok<T>` (namespace `Microsoft.AspNetCore.Http.HttpResults`) |
-| Unit tests | Cast needed to inspect | Inspect `.Value`, `.StatusCode` directly |
+| Unit tests ([xUnit](../tooling/0008_unit_testing_xunit.md)) | Cast needed to inspect | Inspect `.Value`, `.StatusCode` directly |
 | OpenAPI response metadata | None: add `.Produces<T>()` | Automatic |
 
 A handler with more than one `TypedResults` return needs a **union type** `Results<T1, ..., TN>` as its return type:

@@ -9,7 +9,7 @@ The request pipeline, why middleware order matters, and serving files from `wwwr
 - Chooses whether to call the next middleware.
 - Can do work before and after the next one.
 
-Order in `Program.cs` = order on the way in. The response goes back through in reverse.
+Order in `Program.cs` = order on the way in. The response goes back through in reverse. The pipeline is the [Chain of Responsibility](../../../software_design/0002_design_patterns_catalog.md#behavioural) pattern.
 
 ```csharp
 #:sdk Microsoft.NET.Sdk.Web
@@ -52,6 +52,7 @@ app.Run();
 - **Short-circuiting**: a middleware does not call `next`. It is then a **terminal middleware**. Later middleware never runs.
 - `app.Run(delegate)` adds terminal middleware. It gets no `next`. Anything added after it never runs.
 - `app.Run()` with no arguments is different: it starts the server and blocks until it stops.
+- Middleware is created once. Scoped services go in `InvokeAsync` parameters, not the constructor: [DI in ASP.NET Core](../packages/0009_dependency_injection.md#in-aspnet-core).
 
 | Method | Adds |
 |---|---|

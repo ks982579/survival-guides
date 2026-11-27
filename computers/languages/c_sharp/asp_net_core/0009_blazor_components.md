@@ -217,7 +217,7 @@ builder.Services.AddScoped<Demo.Services.Greeter>();
 - In a C# class, e.g. a component base class, put `[Inject]` on the property yourself.
 - Injected properties are set before `OnInitialized` runs.
 
-`AddScoped` differs from a normal web app ([service lifetimes](0000_aspnet_core_basics.md#service-lifetimes)). Interactive Server: one instance per circuit, not per component. WebAssembly: no DI scopes, so it acts like a singleton.
+`AddScoped` differs from a normal web app ([service lifetimes](../packages/0009_dependency_injection.md#lifetimes)). Interactive Server: one instance per circuit, not per component. WebAssembly: no DI scopes, so it acts like a singleton.
 
 A WebAssembly component's services must also be registered on the server when it prerenders. See [render modes](0008_blazor_render_modes.md#prerendering).
 

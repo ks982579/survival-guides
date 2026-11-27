@@ -76,7 +76,7 @@ Console.WriteLine(seeded1.Next(1, 7) == seeded2.Next(1, 7)); // True  same seed,
 | `NextDouble` / `NextSingle` | `double` / `float` in `[0.0, 1.0)` |
 | `NextBytes(byte[])` | Fills the array |
 
-- `Random` is pseudo-random. For cryptography use `RandomNumberGenerator` (`System.Security.Cryptography`).
+- `Random` is pseudo-random. For cryptography use `RandomNumberGenerator` (`System.Security.Cryptography`). See [random numbers for security](0019_cryptography_basics.md#random-numbers-for-security).
 - `Seed: 42` is a named argument. The constructor parameter is `Seed`, capital S. It breaks the camelCase convention.
 
 ## Guid

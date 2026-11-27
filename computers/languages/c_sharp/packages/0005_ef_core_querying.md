@@ -9,7 +9,7 @@ Snippets use the model and seed data from [Setup and models](0002_ef_core_setup_
 LINQ to Entities is the LINQ provider that turns a LINQ query into SQL.
 
 - `DbSet<T>` implements `IQueryable<T>`. `Where`, `OrderBy`, `Select` on it call `Queryable` methods, not `Enumerable` ones.
-- Lambdas become expression trees. EF Core reads the tree and writes SQL.
+- Lambdas become [expression trees](../standard_library/0016_expression_trees.md). EF Core reads the tree and writes SQL.
 - Deferred execution: building the query sends nothing. Enumerating it (`foreach`, `ToList`, `ToArray`) or calling a single-value method (`First`, `Count`, `Any`, `Max`) runs it.
 
 ```csharp

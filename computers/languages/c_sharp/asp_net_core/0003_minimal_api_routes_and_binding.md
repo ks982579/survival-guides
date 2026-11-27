@@ -159,7 +159,7 @@ Sources, with the attribute that forces each:
 
 Without an attribute, the source is inferred in this order:
 
-1. Special types: `HttpContext`, `HttpRequest`, `HttpResponse`, `ClaimsPrincipal`, `CancellationToken`, `IFormFile`, `Stream`, and others.
+1. Special types: `HttpContext`, `HttpRequest`, `HttpResponse`, `ClaimsPrincipal` ([claims](../standard_library/0023_identities_and_principals.md)), `CancellationToken`, `IFormFile`, `Stream`, and others.
 2. A type with a static `BindAsync` method.
 3. `string`, or a type with a static `TryParse` method: route if the name is in the route template, otherwise query string.
 4. A type registered in DI.

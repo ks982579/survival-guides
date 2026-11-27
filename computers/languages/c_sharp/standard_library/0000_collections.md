@@ -6,7 +6,7 @@
 |---|---|
 | `System.Collections.Generic` | `List<T>`, `Dictionary<TKey, TValue>`, `HashSet<T>`, `Stack<T>`, `Queue<T>`, `PriorityQueue<TElement, TPriority>`, `SortedDictionary`, `SortedList`, `SortedSet`, `OrderedDictionary<TKey, TValue>`, `LinkedList<T>` |
 | `System.Collections` | Non-generic interfaces (`IEnumerable`, `ICollection`), `BitArray` |
-| `System.Collections.Concurrent` | Thread-safe: `ConcurrentDictionary`, `ConcurrentQueue`, `BlockingCollection` |
+| `System.Collections.Concurrent` | Thread-safe: `ConcurrentDictionary`, `ConcurrentQueue`, `BlockingCollection`. Locks and other primitives: [synchronization](0013_synchronization.md) |
 | `System.Collections.Immutable`, `System.Collections.Frozen`, `System.Collections.ObjectModel` | Immutable, frozen, read-only: see [read-only, immutable, frozen](0001_read_only_immutable_frozen_collections.md) |
 
 - `List<T>`, `Dictionary`, `HashSet<T>`, the sorted collections, and `LinkedList<T>` implement `ICollection<T>`: `Count`, `Add`, `Remove`, `Contains`, `Clear`.

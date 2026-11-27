@@ -13,7 +13,7 @@ Serialization turns a live object graph into bytes in a format such as JSON or X
 | `JsonSchemaExporter` (.NET 9+) | `System.Text.Json.Schema` |
 | `XmlSerializer`, `[XmlAttribute]` | `System.Xml.Serialization` |
 
-File-based apps: reflection-based serialization (the other mode is source generation) throws `InvalidOperationException: Reflection-based serialization has been disabled for this application`. Add `#:property PublishAot=false`. See [general info](../0000_general_info.md).
+File-based apps: reflection-based serialization (the other mode is [source generation](../language/0017_source_generators.md)) throws `InvalidOperationException: Reflection-based serialization has been disabled for this application`. Add `#:property PublishAot=false`. See [general info](../0000_general_info.md).
 
 Newtonsoft.Json (Json.NET) is a separate NuGet package. `System.Text.Json` ships with .NET.
 

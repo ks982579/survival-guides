@@ -112,7 +112,7 @@ This pattern expects no spaces after the commas.
 |---|---|
 | `new Regex(pattern)` | Parsed at run time, then interpreted |
 | `new Regex(pattern, RegexOptions.Compiled)` | Slower to create (compiled to IL, then JIT). Faster to run many times |
-| `[GeneratedRegex]` (.NET 7+) | Code generated at build time by a source generator. No run-time parse or compile |
+| `[GeneratedRegex]` (.NET 7+) | Code generated at build time by a [source generator](../language/0017_source_generators.md). No run-time parse or compile |
 
 ```csharp
 using System.Text.RegularExpressions;

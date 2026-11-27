@@ -8,7 +8,7 @@ Describing a web service with an OpenAPI document, trying it out with Scalar or 
 |---|---|
 | **OpenAPI Specification (OAS)** | The standard, machine-readable (JSON or YAML) description of a REST API. Maintained by the OpenAPI Initiative. Formerly called Swagger |
 | **Swagger** | The original framework and tools (Swagger UI, Swagger Editor). Say "OpenAPI" for the spec |
-| **Swashbuckle.AspNetCore** | Third-party package. Generated the document and Swagger UI in ASP.NET Core 8 and earlier templates |
+| **Swashbuckle.AspNetCore** | Third-party package. Generated the document and Swagger UI in ASP.NET Core 8 and earlier templates. Removed from the templates in .NET 9, but still released (11.0.1, Nov 2026) |
 | **Microsoft.AspNetCore.OpenApi** | First-party package. Generates the document in ASP.NET Core 9+. No UI |
 | **Scalar.AspNetCore** | Third-party package. A UI to read and call the API from the document |
 
@@ -95,6 +95,9 @@ Parts of `v2.json`:
 | `options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0` | OpenAPI 3.0 (output `"openapi": "3.0.4"`). Default is 3.1 (.NET 10+) |
 | `.WithSummary(...)`, `.WithDescription(...)` | Operation summary and description. Attribute form: `[EndpointSummary]`, `[EndpointDescription]` on the lambda |
 | `.WithTags(...)` | Groups operations. Default tag is the project name (`openapi`) or the handler's class (`Handlers`) |
+| `.WithName("GetWeatherForecast")` | Endpoint name. Becomes the operation's `operationId` |
+| `.Produces<string[]>(StatusCodes.Status200OK)` | Declares a response and its schema, for handlers whose return type does not show it |
+| `.ExcludeFromDescription()` | Leaves the endpoint out of the document |
 | `[ProducesResponseType<T>(200, Description = "...")]` | Response description (.NET 10+). Controllers and Minimal APIs |
 | `app.MapScalarApiReference()` | Scalar UI at `/scalar/{documentName}` |
 
@@ -102,6 +105,8 @@ Parts of `v2.json`:
 - With a document name other than `v1`, browse to `/scalar/v2`. Plain `/scalar/` asks for `openapi/v1.json` (Scalar.AspNetCore 3.3.0).
 - `/a` returns `IResult`, so OpenAPI shows no schema and no `404`. `/b` uses a `Results<...>` union. See [responses](0004_minimal_api_responses_and_validation.md).
 - An optional route parameter `{days:int?}` still shows `"required": true`: OpenAPI path parameters are always required. Its default `5` is shown.
+- `.WithOpenApi()` is obsolete in .NET 10: `warning ASPDEPR002: 'OpenApiEndpointConventionBuilderExtensions.WithOpenApi<TBuilder>(TBuilder)' is obsolete: 'WithOpenApi is deprecated and will be removed in a future release.'` The document is generated without it. Book pp. 266–267 still calls it.
+- `AddEndpointsApiExplorer()` (which Swashbuckle needs for Minimal APIs), `AddSwaggerGen()`, `UseSwagger()`, `UseSwaggerUI()` and `IncludeXmlComments(...)` are Swashbuckle setup (book pp. 263–266, ASP.NET Core 8 template). The .NET 10 `webapi` template has only `AddOpenApi()` and `MapOpenApi()`.
 
 ### XML doc comments (.NET 10+)
 
@@ -151,7 +156,7 @@ Content-Type: application/json
 | `http-client.env.json` | Named environments of variables (`dev`, `remote`). Per-user overrides in `http-client.env.json.user` |
 | `# @name login`, then `{{login.response.body.$.token}}` | Use a value from an earlier response |
 
-Book: the `POST` body uses `"customerID"` but the property is `CustomerId`. It still binds: Minimal APIs read JSON case-insensitively (web defaults).
+Book: the `POST` body uses `"customerID"` but the property is `CustomerId`. It still binds: Minimal APIs read JSON case-insensitively (web defaults). Automated tests of the same requests: [testing a running web service](../tooling/0015_testing_a_running_web_service.md).
 
 ## HTTP logging
 
@@ -244,6 +249,12 @@ info: Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware[8]
 > [!answer]-
 > The log level. Category `Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware` must be at `Information`.
 
+> [!question]
+> A .NET 10 build warns `ASPDEPR002` on `.WithOpenApi()`. What do you do?
+
+> [!answer]-
+> Remove the call. `WithOpenApi` is obsolete in .NET 10; `AddOpenApi()` and `MapOpenApi()` generate the document without it. Use `WithSummary`, `WithDescription`, `WithTags`, `WithName` for operation details.
+
 ## Sources
 
 - [Generate OpenAPI documents](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi?view=aspnetcore-10.0) (default name `v1`, `/openapi/{documentName}.json`, YAML route, no UI included)
@@ -253,5 +264,7 @@ info: Microsoft.AspNetCore.HttpLogging.HttpLoggingMiddleware[8]
 - [LogLevel enum](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.logging.loglevel)
 - [OpenAPI Specification v3.1.1](https://spec.openapis.org/oas/v3.1.1) (path parameters: `required` must be `true`)
 - Price (2025), *C# 14 and .NET 10*, ch. 15: Swagger/OpenAPI/Swashbuckle pp. 730–731; template OpenAPI code pp. 735–737; `.http` files pp. 751–755; `$processEnv` p. 755; document name and JSON pp. 755–756; summaries and OpenAPI 3.1 pp. 756–757; YAML and XML comments pp. 757–758; Scalar pp. 758–759; HTTP logging pp. 760–762.
+- Price (2025), *Tools and Skills for .NET 10*, ch. 6: tools for documenting services pp. 261–262; Swashbuckle warning p. 262; Swashbuckle methods table and `IncludeXmlComments` pp. 263–264; template code and `WithSummary`/`WithDescription`/`WithOpenApi` pp. 265–267. Ch. 5: `ExcludeFromDescription`, `WithName`, `Produces` pp. 213–215.
+- Book (*Tools and Skills*) p. 262 says Swashbuckle "is no longer actively maintained". NuGet shows releases 10.3.0 (Oct 2026), 11.0.0 and 11.0.1 (Nov 2026).
 - Book p. 756 shows `days` with `"type":"integer"`. .NET 10 writes `"type":["integer","string"]` plus a `pattern` (run above).
-- All C# snippets run on .NET 10 (SDK 10.0.115, ASP.NET Core 10.0.15), Linux, packages `Microsoft.AspNetCore.OpenApi` 10.0.15 and `Scalar.AspNetCore` 3.3.0. Scalar checked by its HTML (which document it loads), not in a browser. `OpenApi3_0` output from a separate run. `.http` examples not run.
+- All C# snippets run on .NET 10 (SDK 10.0.115, ASP.NET Core 10.0.15), Linux, packages `Microsoft.AspNetCore.OpenApi` 10.0.15 and `Scalar.AspNetCore` 3.3.0. Scalar checked by its HTML (which document it loads), not in a browser. `OpenApi3_0` output from a separate run. `.http` examples not run. `WithName`, `Produces`, `ExcludeFromDescription` and the ASPDEPR002 warning from a separate run with `Microsoft.AspNetCore.OpenApi` 10.0.15; template contents from `dotnet new webapi` (SDK 10.0.115).

@@ -70,13 +70,7 @@ Adding a service after `Build()` throws `System.InvalidOperationException: The s
 
 ### Service lifetimes
 
-| Register with | One instance per |
-|---|---|
-| `AddSingleton<T>()` | App |
-| `AddScoped<T>()` | HTTP request |
-| `AddTransient<T>()` | Each time it is requested |
-
-`AddDbContext<T>()` registers the context as **scoped**. See [EF Core setup](../packages/0002_ef_core_setup_and_models.md#configuring-the-connection).
+In a web app, `AddScoped<T>()` means one instance per HTTP request. All lifetimes, scope validation, and DI in middleware: see [dependency injection](../packages/0009_dependency_injection.md#lifetimes).
 
 ### File-based app
 
@@ -251,6 +245,5 @@ Changes to the JSON files apply while the app runs (`reloadOnChange` is `true`).
 - [Enforce HTTPS](https://learn.microsoft.com/en-us/aspnet/core/security/enforcing-ssl?view=aspnetcore-10.0) (307 default, missing port warning, HSTS, `dev-certs` on Linux)
 - [ASP.NET Core middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/?view=aspnetcore-10.0) (developer exception page added automatically)
 - [File-based apps](https://learn.microsoft.com/en-us/dotnet/core/sdk/file-based-apps) (AOT defaults)
-- [Blazor with EF Core](https://learn.microsoft.com/en-us/aspnet/core/blazor/blazor-ef-core?view=aspnetcore-10.0) (`AddDbContext` is scoped)
 - Price, M. J. (2025). *C# 14 and .NET 10*: ch. 12, Kestrel and classic ASP.NET p. 611; ch. 13, architecture p. 650; project file and `launchSettings.json` pp. 651–652; `Program.cs` steps pp. 653–655; starting the site and dev certificate pp. 655–658; HSTS and 307 redirect pp. 658–659; environments pp. 660–661.
-- Run on .NET SDK 10.0.115, runtime 10.0.15, Linux. Responses, errors, and the environment and configuration tables are real output from `curl` against the running app. `AddDbContext` lifetime printed from `builder.Services`.
+- Run on .NET SDK 10.0.115, runtime 10.0.15, Linux. Responses, errors, and the environment and configuration tables are real output from `curl` against the running app.

@@ -20,6 +20,7 @@ Sizes are for a console hello-world on `linux-x64`, .NET 10.0.15.
 - The **apphost** is the platform-specific executable (`myapp.exe` on Windows). Framework-dependent publish makes one by default. Microsoft recommends running the apphost over `dotnet myapp.dll`.
 - A framework-dependent app rolls forward to the newest installed patch. Its `runtimeconfig.json` asks for `10.0.0`. With runtime 10.0.15 installed, it ran on 10.0.15. A self-contained app keeps the runtime it shipped with. You patch it by publishing again.
 - `-p:Name=Value` sets an MSBuild property for one run. Put settings you always want in the `.csproj`.
+- Container images (`dotnet publish -t:PublishContainer`, `runtime-deps` base for self-contained and AOT apps): [containerizing .NET apps](0022_containerizing_dotnet_apps.md).
 
 > [!warning] `-r` alone is not self-contained (.NET 8+)
 > `dotnet publish -r linux-x64` gives a framework-dependent app (5 files, 108 KB). Add `--self-contained` for the runtime. `PublishSingleFile`, `PublishTrimmed` and `PublishAot` do imply self-contained during `dotnet publish`.
@@ -84,7 +85,7 @@ The trimmer cannot see code reached only through reflection. That code can be re
 
 ## Native AOT
 
-**Native AOT** compiles IL to native code at publish time. No JIT at run time. Faster startup, less memory. The result is self-contained, single-file and trimmed.
+**Native AOT** compiles IL to native code at publish time. No JIT at run time. Faster startup, less memory. Not higher throughput: a [load test](0019_load_testing_with_bombardier.md#native-aot-vs-jit-measure-do-not-assume) gave AOT about half the JIT's requests per second. The result is self-contained, single-file and trimmed.
 
 ```bash
 dotnet new console --aot -o AotConsole
@@ -151,12 +152,12 @@ The exception came from both `dotnet run` and the native binary. `[RequiresDynam
 
 | Limit | Example |
 |---|---|
-| No dynamic assembly loading | `Assembly.LoadFile` |
+| No dynamic assembly loading | `Assembly.LoadFile`. `LoadFromAssemblyPath` worked under `dotnet run`, threw in the binary: [assemblies](../standard_library/0015_assemblies_metadata_and_loading.md) |
 | No run-time code generation | `System.Reflection.Emit` |
-| Requires trimming | Reflection-only members get removed |
+| Requires trimming | Reflection-only members get removed: [reflection](../standard_library/0014_reflection.md#trimming-and-native-aot) |
 | Single-file limits apply | `Assembly.Location` is `""` |
 | No C++/CLI. No built-in COM on Windows | |
-| `System.Linq.Expressions` is interpreted | Slower than compiled expressions |
+| `System.Linq.Expressions` is interpreted | Slower than compiled expressions. With `PublishAot` on, `Compile()` is interpreted under `dotnet run` too: [expression trees](../standard_library/0016_expression_trees.md#native-aot-and-file-based-apps) |
 | Reflection-based `System.Text.Json` is off | Use source generation. See [JSON](../standard_library/0009_json_serialization.md) |
 | No cross-OS publish | `-r win-x64` on Linux: `error : Cross-OS native compilation is not supported.` |
 

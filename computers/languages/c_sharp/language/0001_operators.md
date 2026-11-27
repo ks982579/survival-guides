@@ -90,7 +90,7 @@ string group = age >= 18 ? "adult" : "minor";
 | Syntax | Name | Example | Result |
 |---|---|---|---|
 | `nameof(x)` | `nameof` expression | `nameof(age)` | `"age"` |
-| `typeof(T)` | `typeof` operator | `typeof(string)` | `System.String` |
+| `typeof(T)` | `typeof` operator | `typeof(string)` | `System.String`. A `Type` object: see [reflection](../standard_library/0014_reflection.md) |
 | `sizeof(T)` | `sizeof` operator | `sizeof(long)` | `8` |
 | `x is T` | `is` operator (type-testing) | `o is string` | `true` if `o` is that type |
 | `x as T` | `as` operator | `o as string` | The converted value, or `null` if it is not that type |

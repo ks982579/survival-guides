@@ -8,7 +8,7 @@ NuGet is the package manager for .NET. nuget.org is the public feed.
 
 | Term | What it is | Example |
 |---|---|---|
-| **Assembly** | A compiled `.dll` (or app) holding types. What the runtime loads. | `System.Console.dll` |
+| **Assembly** | A compiled `.dll` (or app) holding types. What the runtime loads. See [assemblies](../standard_library/0015_assemblies_metadata_and_loading.md). | `System.Console.dll` |
 | **Namespace** | Part of a type's full name. Not tied to one assembly. | `System.Xml.Linq` |
 | **NuGet package** | A `.nupkg` file (a zip). Holds assemblies per target framework, plus metadata. | `Newtonsoft.Json` |
 | **Shared framework** | Assemblies installed with the .NET runtime. Referenced, not downloaded per app. | `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` |

@@ -224,7 +224,7 @@ curl -s http://localhost:5130/suppliers | grep -o "<table>.*</table>"
 
 ### Lifetime
 
-`AddDbContext` registers the context as **scoped** (see [service lifetimes](0000_aspnet_core_basics.md#service-lifetimes)). Setup of the context itself: [EF Core setup](../packages/0002_ef_core_setup_and_models.md).
+`AddDbContext` registers the context as **scoped** (see [service lifetimes](../packages/0009_dependency_injection.md#lifetimes)). Setup of the context itself: [EF Core setup](../packages/0002_ef_core_setup_and_models.md).
 
 | Rendering | One scope = | Scoped `DbContext` |
 |---|---|---|

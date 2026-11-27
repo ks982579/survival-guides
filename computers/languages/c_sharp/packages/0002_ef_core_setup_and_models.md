@@ -18,7 +18,7 @@ EF Core ships as NuGet packages. See [Using NuGet](0000_using_nuget.md).
 
 - `Use*` methods are extension methods from the provider package. "Method not found" means the package or `using Microsoft.EntityFrameworkCore;` is missing.
 - One `DbContext` instance uses exactly one provider.
-- The in-memory provider is not for production. Microsoft says it may not be the best choice for tests either.
+- The in-memory provider is not for production. For tests, EF Core's docs call it "highly discouraged": see [integration testing with databases](../tooling/0013_integration_testing_databases.md#which-database-to-test-against).
 - EF Core 10 is LTS, supported until 2028-11-10. It needs .NET 10. Use the latest 10.0.x patch. These pages use `10.0.15`.
 - EF Core 11 needs .NET 11. On `net10.0`, restore fails: `error NU1202: Package Microsoft.EntityFrameworkCore.Sqlite 11.0.0 is not compatible with net10.0 (.NETCoreApp,Version=v10.0). Package Microsoft.EntityFrameworkCore.Sqlite 11.0.0 supports: net11.0 (.NETCoreApp,Version=v11.0)`
 
@@ -229,6 +229,7 @@ builder.Services.AddDbContext<ShopDb>(options =>
 
 - [EF Core releases and planning](https://learn.microsoft.com/en-us/ef/core/what-is-new/) (EF Core 10 targets .NET 10, supported until 2028-11-10; use the latest patch). EF Core 11 target checked on NuGet (`net11.0` only) and by a failed restore.
 - [DbContext lifetime, configuration, and initialization](https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/) (unit of work, not thread-safe, `AddDbContext` scoped, provider table, `DbContextOptions<TContext>`, in-memory warning)
+- [EF Core: choosing a testing strategy](https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy) (in-memory provider "highly discouraged" for tests)
 - [Working with nullable reference types](https://learn.microsoft.com/en-us/ef/core/miscellaneous/nullable-reference-types) (`DbSet` initialized by base constructor, warning suppressed in EF Core 7+)
 - [Data seeding](https://learn.microsoft.com/en-us/ef/core/modeling/data-seeding) (`UseSeeding` recommended, `HasData` limitations)
 - [Create and drop APIs](https://learn.microsoft.com/en-us/ef/core/managing-schemas/ensure-created) (`EnsureCreated`, `GenerateCreateScript`)

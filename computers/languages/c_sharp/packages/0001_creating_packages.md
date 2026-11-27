@@ -72,6 +72,7 @@ Put them in the library's `.csproj`:
 | `PackageIcon` | empty | Path inside the package. Pack the image like the readme. `PackageIconUrl` is deprecated (warning `NU5048`) |
 | `PackageProjectUrl`, `RepositoryUrl`, `PackageReleaseNotes`, `Copyright` | empty | Shown on nuget.org |
 | `GeneratePackageOnBuild` | `false` | `true`: every `dotnet build` also packs |
+| `GenerateDocumentationFile` | `false` | `true`: the XML doc file is packed next to the DLL, so IntelliSense works for package users. See [XML doc comments](../language/0005_functions.md#generate-the-documentation-file) |
 
 `<None>` is a file that is not compiled. `Pack="true"` puts it in the package. `PackagePath="\"` puts it at the package root.
 

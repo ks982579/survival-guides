@@ -79,17 +79,19 @@ Console.WriteLine(TimeSpan.FromDays(1).Humanize()); // 1 day
 
 Turn it into a normal project: `dotnet project convert hello.cs`.
 
-File-based apps are set up for native AOT by default. Some reflection-based code fails at run time. For example, `JsonSerializer.Serialize` throws `InvalidOperationException: Reflection-based serialization has been disabled for this application`. Fix: `#:property PublishAot=false`.
+File-based apps are set up for native AOT by default. Some reflection-based code fails at run time. For example, `JsonSerializer.Serialize` throws `InvalidOperationException: Reflection-based serialization has been disabled for this application`. Fix: `#:property PublishAot=false`. Why reflection breaks under AOT: [reflection](standard_library/0014_reflection.md#trimming-and-native-aot).
 
 ## Guide map
 
 Read in this order:
 
-1. `language/`: C# itself. Keywords, syntax, types, object-oriented programming, async. Start at [0000_syntax.md](language/0000_syntax.md).
-2. `standard_library/`: the .NET libraries that ship with .NET (`System.*`). Collections, LINQ, strings, files, dates. Start at [0000_collections.md](standard_library/0000_collections.md).
-3. `packages/`: NuGet packages, installed with `dotnet add package`. NuGet itself, then EF Core. Start at [0000_using_nuget.md](packages/0000_using_nuget.md).
+1. `language/`: C# itself. Keywords, syntax, types, object-oriented programming, async/await, attributes, source generators, unsafe code. Start at [0000_syntax.md](language/0000_syntax.md).
+2. `standard_library/`: the .NET libraries that ship with .NET (`System.*`). Collections, LINQ, strings, files; threads and tasks, reflection, diagnostics (tracing, metrics), cryptography. Start at [0000_collections.md](standard_library/0000_collections.md).
+3. `packages/`: NuGet packages, installed with `dotnet add package`. NuGet itself, EF Core, DI, Generic Host, logging, OpenTelemetry. Start at [0000_using_nuget.md](packages/0000_using_nuget.md).
 4. `asp_net_core/`: web apps and services. Ships with .NET as a shared framework, not a package. Start at [0000_aspnet_core_basics.md](asp_net_core/0000_aspnet_core_basics.md).
-5. `tooling/`: `dotnet` commands and dev tools: publishing, native AOT. Start at [0000_publishing_and_aot.md](tooling/0000_publishing_and_aot.md).
+5. `tooling/`: `dotnet` commands and dev tools. Publishing and native AOT, formatting, decompiling, templates, debugging, testing, benchmarking, Playwright, containers, Aspire. Start at [0000_publishing_and_aot.md](tooling/0000_publishing_and_aot.md).
+
+Related guides: [Git](../../../technologies/git/0000_git_basics.md), [Docker](../../../technologies/docker/0000_containers_and_images.md), [software design](../../software_design/0000_solid_principles.md).
 
 Where a topic goes:
 

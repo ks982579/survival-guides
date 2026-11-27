@@ -12,12 +12,12 @@ A stream is a sequence of bytes you read from or write to. `Stream` (`System.IO`
 | Storage | `MemoryStream` | `System.IO` | Bytes in memory |
 | Storage | `NetworkStream` | `System.Net.Sockets` | Bytes over a network connection |
 | Function | `GZipStream`, `DeflateStream`, `BrotliStream` | `System.IO.Compression` | Compress / decompress |
-| Function | `CryptoStream` | `System.Security.Cryptography` | Encrypt / decrypt |
+| Function | `CryptoStream` | `System.Security.Cryptography` | Encrypt / decrypt. See [AES encryption](0021_encryption_aes.md) |
 | Helper | `StreamReader`, `StreamWriter` | `System.IO` | Text |
 | Helper | `BinaryReader`, `BinaryWriter` | `System.IO` | .NET types as bytes (`ReadInt32` reads 4 bytes) |
 | Helper | `XmlReader`, `XmlWriter` | `System.Xml` | XML |
 
-Function streams cannot exist alone. They wrap another stream. Helpers wrap a stream too. Chain them into a pipeline: `StreamWriter` → `GZipStream` → `FileStream`.
+Function streams cannot exist alone. They wrap another stream. Helpers wrap a stream too. Chain them into a pipeline: `StreamWriter` → `GZipStream` → `FileStream`. Wrapping a stream in a stream is the [Decorator pattern](../../../software_design/0003_design_patterns_in_csharp.md#decorator).
 
 ## Text: `StreamWriter` and `StreamReader`
 

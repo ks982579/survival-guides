@@ -18,8 +18,9 @@ When writing new guide pages, use the `writing-survival-guides` skill (`.claude/
     - `009_Questions_File.md` is the live, actively edited question bank for every unit. It is organised by `# Unit N` / `## N.M Section` headings.
   - `machine-learning/`: notes from a different source, *Data Analytics Models and Algorithms*. Files are named `002-09-SS-topic.md` after the chapter-9 section number.
   - `networking/`: unit notes `NNN_Topic.md` with a `NNN_qa.md` beside each. These Q&A files contain fenced JSON quiz blocks; `001_qa.json` is the standalone version.
-  - `languages/`, `algorithms/`: assorted cheatsheets.
-- `maths/`, `technologies/`, `industry/`: small sections, mostly stubs.
+  - `languages/`, `algorithms/`: assorted cheatsheets. `languages/c_sharp/` is the largest guide.
+  - `software_design/`: SOLID, design patterns, architecture, Mermaid.
+- `maths/`, `technologies/`, `industry/`: small sections, mostly stubs. `technologies/git/` and `technologies/docker/` hold guide pages.
 
 ## Question-file conventions (`009_Questions_File.md`)
 

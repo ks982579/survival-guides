@@ -32,6 +32,14 @@ If no reference fits, ask the author before inventing a structure.
 - Existing three-digit files (ML, networking notes) stay as they are. Do not rename them.
 - Do not leave gaps or renumber existing pages without asking. Insert new pages at the end.
 
+## One home per topic
+
+Do not repeat information across pages. Before writing, search the guide for the topic.
+
+- Topic has a page: add the new facts to that page, or link to it.
+- Topic has no page: write a new page.
+- A new source (another book) that covers known topics is merged in, not written again.
+
 ## Page shape
 
 ```markdown
@@ -75,3 +83,4 @@ Add a few at the end of a page if they help the author self-test. Use the repo's
 - Every claim checked; sources listed.
 - Every question's answer is on the page.
 - Nothing added that the author did not ask for.
+- Nothing repeated from another page. Link instead.

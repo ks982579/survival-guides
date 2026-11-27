@@ -21,6 +21,8 @@ ModernWeb/
 | Entity models | Clients (Blazor WebAssembly, mobile) can use them without the database provider |
 | Data context | Only the server needs it, and the provider package with it |
 
+Unit tests: [xUnit](../tooling/0008_unit_testing_xunit.md). Layering a solution by dependency direction: [clean architecture](../../../software_design/0005_clean_architecture.md).
+
 Each web project needs its own ports to run side by side. The book uses `5130`/`5131` for `Northwind.Web`, set in its `launchSettings.json`.
 
 ## `.slnx` solution files
@@ -34,7 +36,7 @@ cat ModernWeb.slnx
 # </Solution>
 ```
 
-- .NET 10 SDK: `dotnet new sln` creates `.slnx` (XML) by default. Before: `.sln`.
+- .NET 10 SDK: `dotnet new sln` creates `.slnx` (XML) by default. Before: `.sln`. Templates can differ: `aspire new aspire-starter` (Aspire 17) still creates a `.sln` ([Aspire basics](../tooling/0023_aspire_basics.md#create-a-solution)).
 - Old format: `dotnet new sln --format sln`.
 - The SDK reads `.slnx` since 9.0.200.
 
