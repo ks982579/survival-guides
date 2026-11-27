@@ -39,6 +39,7 @@ Do not repeat information across pages. Before writing, search the guide for the
 - Topic has a page: add the new facts to that page, or link to it.
 - Topic has no page: write a new page.
 - A new source (another book) that covers known topics is merged in, not written again.
+- Exception: the same algorithm or example in a **new programming language** is new information. Write it. See `references/algorithms.md`.
 
 ## Page shape
 

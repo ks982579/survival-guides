@@ -91,7 +91,7 @@ Read in this order:
 4. `asp_net_core/`: web apps and services. Ships with .NET as a shared framework, not a package. Start at [0000_aspnet_core_basics.md](asp_net_core/0000_aspnet_core_basics.md).
 5. `tooling/`: `dotnet` commands and dev tools. Publishing and native AOT, formatting, decompiling, templates, debugging, testing, benchmarking, Playwright, containers, Aspire. Start at [0000_publishing_and_aot.md](tooling/0000_publishing_and_aot.md).
 
-Related guides: [Git](../../../technologies/git/0000_git_basics.md), [Docker](../../../technologies/docker/0000_containers_and_images.md), [software design](../../software_design/0000_solid_principles.md).
+Related guides: [Git](../../../technologies/git/0000_git_basics.md), [Docker](../../../technologies/docker/0000_containers_and_images.md), [software design](../../software_design/0000_solid_principles.md), [algorithms in C#](../../algorithms/c_sharp/0000_sorting.md).
 
 Where a topic goes:
 
