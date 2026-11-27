@@ -87,7 +87,9 @@ Read in this order:
 
 1. `language/`: C# itself. Keywords, syntax, types, object-oriented programming, async. Start at [0000_syntax.md](language/0000_syntax.md).
 2. `standard_library/`: the .NET libraries that ship with .NET (`System.*`). Collections, LINQ, strings, files, dates. Start at [0000_collections.md](standard_library/0000_collections.md).
-3. `packages/`: NuGet packages, installed with `dotnet add package`.
+3. `packages/`: NuGet packages, installed with `dotnet add package`. NuGet itself, then EF Core. Start at [0000_using_nuget.md](packages/0000_using_nuget.md).
+4. `asp_net_core/`: web apps and services. Ships with .NET as a shared framework, not a package. Start at [0000_aspnet_core_basics.md](asp_net_core/0000_aspnet_core_basics.md).
+5. `tooling/`: `dotnet` commands and dev tools: publishing, native AOT. Start at [0000_publishing_and_aot.md](tooling/0000_publishing_and_aot.md).
 
 Where a topic goes:
 
@@ -96,6 +98,8 @@ Where a topic goes:
 | Is a keyword or compiler feature | `language/` |
 | Needs `using System.X` | `standard_library/` |
 | Needs `dotnet add package` | `packages/` |
+| Is web app or service code (`Microsoft.NET.Sdk.Web`) | `asp_net_core/` |
+| Is a `dotnet` command or dev tool | `tooling/` |
 
 ## Questions
 

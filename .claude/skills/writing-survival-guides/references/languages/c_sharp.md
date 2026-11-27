@@ -17,9 +17,13 @@ c_sharp/
 │   └── 0000_syntax.md
 ├── standard_library/      # .NET runtime libraries: System.*
 │   └── 0000_collections.md
-└── packages/              # NuGet packages
-    └── 0000_using_nuget.md
+├── packages/              # NuGet packages
+│   └── 0000_using_nuget.md
+├── asp_net_core/          # ASP.NET Core and Blazor (shared framework, via Microsoft.NET.Sdk.Web)
+└── tooling/               # SDK and dev tools: publishing, AOT, testing, debugging
 ```
+
+This adjusts the general layout: two extra directories.
 
 Named `standard_library/`, not `standard/`: ".NET Standard" is a different thing (an older API spec, `netstandard2.0`).
 
@@ -29,7 +33,9 @@ Where a topic goes:
 |---|---|---|
 | Keyword or compiler feature | `language/` | `foreach`, `record`, `async`, pattern matching |
 | Needs `using System.X` (ships with .NET) | `standard_library/` | `List<T>`, LINQ, `File`, `DateTime`, `System.Text.Json` |
-| Needs `dotnet add package` | `packages/` | Newtonsoft.Json, Dapper, Serilog |
+| Needs `dotnet add package` | `packages/` | Newtonsoft.Json, Dapper, Serilog, EF Core |
+| Web app or service code (`Microsoft.NET.Sdk.Web`) | `asp_net_core/` | middleware, minimal APIs, Blazor |
+| A `dotnet` CLI command or dev tool, not code you import | `tooling/` | `dotnet publish`, native AOT, `dotnet test` |
 
 ## Ordering
 
