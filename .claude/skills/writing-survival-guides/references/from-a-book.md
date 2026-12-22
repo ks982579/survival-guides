@@ -97,4 +97,7 @@ Files and line counts. Book errors with evidence. Anything left out as unverifie
 - A guide stands alone. The author's reason for wanting it may add emphasis. It must not decide what is left out.
 - Agent reports say what was intended. Check the files.
 - Re-check the strongest claims with separate code, not only the agent's own project.
+- From the second book on a topic, give one reviewer only duplication and clashing terms, across all old and new pages. The drafting agents each see too little to notice.
+- Before writing that a book is wrong, search the whole book. A later chapter or the appendix may correct it.
+- Have a reviewer rebuild snippets from the page text alone. It finds missing imports that the drafting agent's own project hides.
 - A summary or checklist page is the lead's job: it needs every chapter. Ask each agent for its candidates in the report.

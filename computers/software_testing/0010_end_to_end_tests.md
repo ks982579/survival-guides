@@ -176,7 +176,7 @@ npx playwright test waiting -g fixed --retries=1 --fail-on-flaky-tests
   1 flaky        # exit code 1
 ```
 
-Use `failOnFlakyTests` (1.52+) in CI, or at least read the flaky count. General causes of flaky tests: [good tests and test smells](0011_good_tests_and_test_smells.md#flaky).
+Use `failOnFlakyTests` (1.52+) in CI, or at least read the flaky count. General causes of flaky tests: [good tests and test smells](0011_good_tests_and_test_smells.md#flaky). What to do with one: [handling a flaky test](0016_maintaining_tests.md#handling-a-flaky-test).
 
 ## Locators
 

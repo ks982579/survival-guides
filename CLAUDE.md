@@ -20,7 +20,7 @@ When writing new guide pages, use the `writing-survival-guides` skill (`.claude/
   - `networking/`: unit notes `NNN_Topic.md` with a `NNN_qa.md` beside each. These Q&A files contain fenced JSON quiz blocks; `001_qa.json` is the standalone version.
   - `languages/`, `algorithms/`: assorted cheatsheets. `languages/c_sharp/` is the largest guide.
   - `software_design/`: SOLID, design patterns, architecture, Mermaid.
-  - `software_testing/`: what to test and how to judge tests: test cases, coverage, mutation testing, doubles, integration, end-to-end. `0012_test_quality_checklist.md` is the summary.
+  - `software_testing/`: what to test and how to judge tests: test cases, coverage, mutation testing, doubles, integration, end-to-end. `0012_test_quality_checklist.md` is the summary. TypeScript examples (Vitest, React) are in `languages/javascript/testing/`.
 - `maths/`, `technologies/`, `industry/`: small sections, mostly stubs. `technologies/git/` and `technologies/docker/` hold guide pages.
 
 ## Question-file conventions (`009_Questions_File.md`)

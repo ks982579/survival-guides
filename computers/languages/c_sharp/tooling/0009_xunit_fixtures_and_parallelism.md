@@ -43,7 +43,7 @@ public class CalculatorUnitTests : IDisposable
 
 The book and Microsoft both prefer helper methods to shared setup:
 
-- Each test shows the setup it needs. No jumping to the constructor.
+- Each test shows the setup it needs. Why hidden setup is hard to read: [scroll fatigue](../../javascript/testing/0001_setup_and_factory_functions.md#the-problem-scroll-fatigue).
 - A change to shared setup cannot break tests that do not need it.
 - A constructor that sets up fields for all tests grows and breaks the single responsibility principle.
 

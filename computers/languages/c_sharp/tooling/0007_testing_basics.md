@@ -13,9 +13,9 @@ Test types, the words used about tests, what makes a test good, and test-driven 
 | **Performance, load, stress** | Response time and throughput under load | BenchmarkDotNet, k6, JMeter | [Benchmarking](0018_benchmarking_with_benchmarkdotnet.md), [load testing](0019_load_testing_with_bombardier.md) |
 | **Functional, usability** | Requirements, workflows, user experience | Playwright, Selenium, Appium | [Playwright](0016_playwright_setup.md) |
 
-An integration test is any coded test that fails one of the unit-test rules: one unit, fast, isolated.
+Book: an integration test is any coded test that fails one of the unit-test rules: one unit, fast, isolated. Others draw the line elsewhere: [where unit ends](../../../software_testing/0000_testing_principles_and_levels.md#where-unit-ends-and-integration-begins).
 
-**Test pyramid**: many unit tests at the bottom, fewer integration tests, fewest end-to-end tests at the top.
+**Test pyramid**: many unit tests, fewer integration tests, fewest end-to-end tests. See [pyramid or trophy](../../../software_testing/0000_testing_principles_and_levels.md#pyramid-or-trophy).
 
 ## Terms
 
@@ -32,8 +32,8 @@ An integration test is any coded test that fails one of the unit-test rules: one
 
 | Double | Used for | Note |
 |---|---|---|
-| **Mock** | Outgoing interactions (commands: side effects, no return value). The test checks the call was made | Made by a mocking framework |
-| **Spy** | Same as a mock | A mock written by hand |
+| **Mock** | Outgoing interactions (commands: side effects, no return value). The test checks the call was made | Book: made by a mocking framework. In this guide: any double the test asserts on, also one written by hand |
+| **Spy** | Same as a mock | Book: a mock written by hand. [Other meanings](../../javascript/testing/0003_stubs_and_mocks.md#spies-and-partial-mocks) |
 | **Stub** | Incoming interactions (queries: return a value, no side effects). Gives canned answers | |
 | **Fake** | A simple working implementation | E.g. an in-memory repository. Book: a stub for a dependency that does not exist yet |
 | **Dummy** | Fills a parameter. Never used | |
@@ -64,7 +64,7 @@ A test that fails after a refactoring that did not change behaviour gives a fals
 
 Book's rule: no test is better than a bad test. Every line is maintenance cost.
 
-Test public methods. Non-public methods are covered through them and are implementation details.
+Test public methods. Non-public methods are covered through them and are implementation details. Hard to reach that way? See [private methods](../../../software_testing/0016_maintaining_tests.md#private-methods).
 
 **How isolated?** Two schools:
 
@@ -81,20 +81,31 @@ Test public methods. Non-public methods are covered through them and are impleme
 | **Act** | One call to the MUT | More than one call: the public API may need a redesign, or it is an integration test |
 | **Assert** | Compare expected with actual | Many outputs: consider returning one `record` |
 
-- No `if` or `switch` in a test. Branches mean several tests in one: split them.
+- No `if` or `switch` in a test: split it. See [logic in the test](../../../software_testing/0011_good_tests_and_test_smells.md#logic-in-the-test).
 - Keep positive and negative cases (checkout succeeds, checkout fails) in separate test methods.
 - Separate the three parts with blank lines, comments, or `#region`.
 
 ## Naming tests
 
-The two sources disagree.
+The three sources disagree.
 
 | Source | Style | Example |
 |---|---|---|
 | Microsoft Learn | `Method_Scenario_ExpectedBehavior` | `Add_SingleNumber_ReturnsSameNumber` |
 | Book | Plain-language phrase with underscores. No method-name prefix | `Checkout_fails_when_item_is_out_of_stock` |
+| Osherove | **USE**: Unit, Scenario, Expectation. The style is free | `Checkout_ItemOutOfStock_Fails`, or a sentence |
 
 The book's reason: a domain expert should understand the name, and a method-name prefix ties the test to the implementation. In the book's example, `Checkout` is a feature, not a method name.
+
+They agree on more than it seems. Osherove's "unit" may also be the name of a feature (p. 188), so the book's example has all three parts. What matters is that none is missing. In a failed build you often see only the name:
+
+| Name | Missing | The reader asks |
+|---|---|---|
+| `Fails_when_item_is_out_of_stock` | Unit | What fails? |
+| `Checkout_fails` | Scenario | When? |
+| `Checkout_when_item_is_out_of_stock` | Expectation | What should happen? |
+
+The class name or a nested block can carry a part: `CheckoutTests.Fails_when_item_is_out_of_stock`. In TypeScript that is [`describe`](../../javascript/testing/0000_vitest_basics.md#describe-test-it).
 
 ## Test-driven development (TDD)
 
@@ -103,6 +114,8 @@ Write the test before the code. Cycle: **Red-Green-Refactor**.
 1. **Red**: write a test for the next bit of behaviour. It fails: the code does not exist yet (or throws `NotImplementedException`).
 2. **Green**: write the least code that makes it pass.
 3. **Refactor**: clean up. All tests still pass.
+
+Red also **tests the test**. You see it fail, then pass, and you changed only the code. A new test that passes at once is a warning: it may check the wrong thing (Osherove, p. 25). Test written after the code? [Break the code on purpose](../../../software_testing/0011_good_tests_and_test_smells.md#break-it-on-purpose).
 
 | Pros | Cons |
 |---|---|
@@ -121,6 +134,18 @@ Write the test before the code. Cycle: **Red-Green-Refactor**.
 | The problem is complex or new to you | You cannot even say what the first test would be |
 
 Aniche does not use it all the time. Tests written after the code also work, if they come soon: not at the end of the day or the sprint.
+
+### Three separate skills
+
+TDD needs three skills. One does not give you the others (Osherove, pp. 25–26):
+
+| Skill | Without it |
+|---|---|
+| Writing good tests | Test-first, but hard to read, trust and maintain |
+| Writing them first | Good tests, but no test-first benefits |
+| Design | Good tests around a poor design |
+
+Osherove's advice: learn one at a time. People who try all three at once often give up.
 
 ### TDD is not complete testing
 
@@ -175,6 +200,12 @@ Fucci et al. measured 39 professionals: small, steady steps went with better qua
 > Red: write a failing test for new behaviour. Green: write the least code to pass it. Refactor: clean up while all tests stay green.
 
 > [!question]
+> What three things should a test name tell you?
+
+> [!answer]-
+> The unit (or feature), the scenario, and the expected result (USE).
+
+> [!question]
 > You finished a feature with TDD. Is it fully tested?
 
 > [!answer]-
@@ -182,6 +213,7 @@ Fucci et al. measured 39 professionals: small, steady steps went with better qua
 
 ## Sources
 
+- Osherove with Khorikov (2024), *The Art of Unit Testing*, 3rd ed.: TDD, red tests the test, three skills pp. 22–26; USE naming p. 39; naming and missing parts pp. 188–189
 - [Unit testing best practices for .NET](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices) (good-test traits, coverage is not a goal, fake/mock/stub wording, `Method_Scenario_ExpectedBehavior` names, AAA, no logic in tests, one Act, test private methods through public ones)
 - [Mocks Aren't Stubs](https://martinfowler.com/articles/mocksArentStubs.html), Martin Fowler (classic vs mockist, kinds of double)
 - Aniche (2022), *Effective Software Testing*, ch. 8: example list and cycle pp. 199–200; when to use TDD pp. 208–209; research pp. 209–211; schools pp. 211–212; TDD and testing p. 212

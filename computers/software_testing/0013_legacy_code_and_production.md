@@ -85,7 +85,7 @@ lines = OrderLines.Merge(lines);
 
 A **seam** is a place where you can change behaviour without editing the code there. Constructor parameters and interfaces are seams. To make one, take the hidden dependency out: see [hidden dependencies](0008_designing_for_testability.md#hidden-dependencies).
 
-No seam possible without a risky change? Test from outside first: through HTTP, or through the browser. These tests are slow, but they need no change to the code. Then refactor behind them.
+No seam possible without a risky change? Test from outside first: through HTTP, or through the browser. These tests are slow, but they need no change to the code. Then refactor behind them. Osherove does this closer to the code (pp. 235–236): a few integration tests that use a component with its real dependencies, no doubles. Then small changes, and run them often. Afterwards, replace most of them with unit tests (p. 237).
 
 ## Where to start
 
@@ -98,7 +98,47 @@ You cannot test everything at once. Start where these meet:
 | Change | Code that changes often breaks often |
 | Past bugs | Bugs cluster (book p. 17) |
 
-Old code that works and never changes can wait. This table is my rule of thumb, apart from the last row.
+Old code that works and never changes can wait. This table is my rule of thumb, apart from the last row. No data? Ask. Most teams can name their worst components at once (Osherove, p. 228).
+
+Git knows what changes often. Commits per file in the last year:
+
+```bash
+git log --since="12 months ago" --name-only --format= -- src | sort | uniq -c | sort -rn | head
+```
+
+```
+      7 src/LateFees.cs
+      3 src/LoanService.cs
+      1 src/Money.cs
+```
+
+CodeScene, a commercial tool, builds on the same idea: it finds **hotspots**, the modules where developers spend most of their time, and combines them with code quality.
+
+### Easy or hard first?
+
+Osherove (pp. 232–233) scores each component from 1 to 10 on **logic** (branches, loops), **dependencies** (what you must replace to test it) and **priority** for the project. Example:
+
+| Component | Logic | Dependencies | Priority | Verdict |
+|---|---|---|---|---|
+| `LateFees` | 7 | 1 | 6 | Easy, and worth it |
+| `LoanService` | 8 | 6 | 8 | Hard, and worth it |
+| `Address` | 1 | 1 | 3 | Skip: only holds data |
+| `SettingsFile` | 1 | 6 | 2 | Skip unit tests. One integration test may do |
+
+Osherove skips anything with logic below 2 or 3. Then pick an order (pp. 234–235):
+
+| | Easy first | Hard first |
+|---|---|---|
+| **Good for** | A team new to tests | A team with experience |
+| **Start** | Quick results. People learn | A day or more for the first test |
+| **Later** | Gets slower: the hard ones are left for the end | Gets faster: each refactoring also frees other components |
+| **Watch** | New team: leave out components with more than about four dependencies at first | Needs time that somebody agreed to |
+
+Experienced team? It can do either. Let **priority** decide, and mix if that helps (p. 235). Only hard-first *needs* experience.
+
+This is experience, not measurement. In both, work on the parts you need to fix or extend, and leave the rest (p. 236).
+
+**Logic is not risk.** It tells you what unit tests can prove. Fenton and Ohlsson studied two releases of a large system: common complexity metrics did not predict well which modules fail. The modules with most faults **before** release were among those with fewest **after**. So use bugs from production, not only from testing. To measure branches in .NET, turn on `CA1502` (cyclomatic complexity, off by default).
 
 ## After release
 
@@ -117,11 +157,11 @@ Every bug found in production is a missing test case. Write the test that fails,
 
 ## Is it the right software?
 
-Tests **verify**: the code does what we expected. They do not **validate**: that users need it. Show working software to real users early (book p. 278).
+Tests [verify, they do not validate](0000_testing_principles_and_levels.md#principles). Show working software to real users early (book p. 278).
 
 ## What this guide does not cover
 
-The book lists these as next steps (p. 280):
+The book lists most of these as next steps (p. 280):
 
 | Topic | Start at |
 |---|---|
@@ -129,7 +169,8 @@ The book lists these as next steps (p. 280):
 | Security | [Security testing](../languages/c_sharp/tooling/0021_dev_tunnels_and_security_testing.md) |
 | Static analysis: tools that find bug patterns without running the code | [.editorconfig and dotnet format](../languages/c_sharp/tooling/0001_editorconfig_and_dotnet_format.md) |
 | Fuzzing: a tool sends unexpected input and looks for crashes (p. 278) | [Property-based testing](0005_property_based_testing.md) is the nearest idea here |
-| Frontend component tests | Not written yet |
+| Software for hardware: test the logic as usual, and the device through simulators and emulators (Osherove, p. 229) | No page |
+| Frontend component tests | [React components](../languages/javascript/testing/0007_react_components.md) |
 
 ## Questions
 
@@ -152,6 +193,12 @@ The book lists these as next steps (p. 280):
 > Not in the same step. Note it, finish the refactoring, then change the code and the test together.
 
 > [!question]
+> A team new to testing has a large untested system. Easy or hard components first, and what is the catch?
+
+> [!answer]-
+> Easy first: quick results, and people learn. The catch: it gets slower, because the hard ones are left for the end.
+
+> [!question]
 > A bug is found in production. What do you do before fixing it?
 
 > [!answer]-
@@ -160,9 +207,12 @@ The book lists these as next steps (p. 280):
 ## Sources
 
 - Aniche (2022), *Effective Software Testing*, ch. 11: users p. 278; new class for new behaviour pp. 278–279; monitoring p. 279; further topics p. 280. Bugs cluster: ch. 1, p. 17.
+- Osherove with Khorikov (2024), *The Art of Unit Testing*, 3rd ed., ch. 12: scores pp. 232–233; easy or hard first pp. 234–235; integration tests before refactoring pp. 235–237; CodeScene p. 236. The components in the example are mine.
+- [Fenton and Ohlsson (2000), Quantitative analysis of faults and failures in a complex software system](https://doi.org/10.1109/32.879815) (abstract only)
+- [CodeScene: hotspots](https://codescene.io/docs/guides/technical/hotspots.html), [CA1502](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1502)
 - [Characterization testing](https://michaelfeathers.silvrback.com/characterization-testing), Michael Feathers
 - [Key points of Working Effectively with Legacy Code](https://understandlegacycode.com/blog/key-points-of-working-effectively-with-legacy-code/) (sprout and wrap)
 - [Legacy seam](https://martinfowler.com/bliki/LegacySeam.html), Martin Fowler
 - [QA in production](https://martinfowler.com/articles/qa-in-production.html), Rouan Wilsenach (business numbers, alerts)
 - [String comparison on .NET 5+](https://learn.microsoft.com/en-us/dotnet/standard/base-types/string-comparison-net-5-plus)
-- Refund and order-line examples run with xunit.v3 4.0.4, .NET SDK 10.0.116, Linux x64. The one-line call in the old class is an illustration.
+- Refund and order-line examples run with xunit.v3 4.0.4, .NET SDK 10.0.116, Linux x64. The one-line call in the old class is an illustration. The `git log` output is from a small test repository, git 2.43.0.

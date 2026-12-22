@@ -1,6 +1,8 @@
 # Good Tests and Test Smells
 
-How to judge a test by reading it: is the assertion strong enough, and does the test have a known smell. Each item says what it looks like in C#, why it hurts, and the fix. Basics (Arrange-Act-Assert, naming) are in [testing basics](../languages/c_sharp/tooling/0007_testing_basics.md).
+How to judge a test by reading it: is the assertion strong enough, and does the test have a known smell. Each item says what it looks like in C#, why it hurts, and the fix. Basics (Arrange-Act-Assert, naming) are in [testing basics](../languages/c_sharp/tooling/0007_testing_basics.md). What to do when a test fails or is flaky: [maintaining tests](0016_maintaining_tests.md).
+
+**Do you trust the test?** Two signs that you do not: it fails and you ignore it, or it passes and you still check by hand (Osherove, p. 150).
 
 ## Weak assertions
 
@@ -90,6 +92,8 @@ The fastest check of any test. Change the code (flip a `<`, delete a line, retur
 
 **One assertion per test?** The book strongly disagrees with that rule. Its view: one **behaviour** per test, with as many assertions as it needs. Compare a whole `record`, or use `Assert.Multiple` to report all failures at once.
 
+Osherove is stricter: one **outcome** per test. A method that returns a value and also calls another system gets two tests, each with a clear name. Several asserts on one returned object are fine. His hint: if the first assert fails, do you still care about the next? Then split (pp. 158–160).
+
 ## Test smells
 
 A **test smell** is a sign of a deeper problem, not proof of one.
@@ -100,9 +104,28 @@ A **test smell** is a sign of a deeper problem, not proof of one.
 |---|---|---|---|
 | **No or weak assertion** | Only `Assert.NotNull`, or no `Assert` | Bugs pass | Exact expected values |
 | **Copied formula** | Expected value computed like the code does | Same bug on both sides | Literal value from the requirement |
-| **Logic in the test** | `if`, `switch`, `try/catch` | A branch may skip the assert | One test per case, or `[Theory]` |
+| **Logic in the test** | `if`, `switch`, `try/catch`, loops, `+` in the expected value | A branch may skip the assert, or [repeat the bug](#logic-in-the-test) | One test per case, or `[Theory]` |
+| **Only "does not throw"** | A call, no assert | Wrong results pass | Assert the result. If not throwing is the point, say so in the name, and keep these few (Osherove, p. 157) |
 | **Happy path only** | No `Throws`, no empty, null or boundary input | Error paths are untested | Add the missing [partitions](0001_choosing_test_cases.md) |
 | **Skipped for good** | `[Fact(Skip = "fix later")]`, `Assert.Skip("fix later")`, `[Fact(Explicit = true)]` (last two: v3) | Looks like a test, checks nothing | Fix or delete |
+
+### Logic in the test
+
+Rule: the first hour is free, 1.0 included. The code says `hours < 1`, a bug. This test **passes**:
+
+```csharp
+foreach (double hours in new[] { 0.5, 1, 1.5 })
+{
+    if (hours < 1) Assert.True(Tariff.IsFree(hours)); // same mistake as the code
+    else Assert.False(Tariff.IsFree(hours));
+}
+```
+
+As a `[Theory]` with `InlineData(0.5, true)`, `InlineData(1, true)`, `InlineData(1.5, false)`, the case `hours: 1` **fails**. Its name also says which input broke.
+
+- Pick inputs so simple that you can write the expected value by hand (Osherove, p. 154).
+- Helpers and hand-written fakes hold logic too. If it must be complex, test the helper (Osherove, p. 156).
+- A big random or multithreaded test? Add it beside the simple tests, not instead of them, in its own project (Osherove, p. 156).
 
 ### Smells that cause false alarms
 
@@ -113,6 +136,7 @@ A **test smell** is a sign of a deeper problem, not proof of one.
 | **Resource optimism** | Assumes a database, file or service is there | Fails with no clear reason | Start it in a fixture, or replace it |
 | **Fixed wait** | `Thread.Sleep(2000)`, `Task.Delay(2000)` | Too short on a slow machine | Await the operation, or poll with a time limit |
 | **Real clock** | `DateTime.Now` in the code under test | Fails at some hour or date | Pass in a `TimeProvider` |
+| **Other changing input** | `Random`, `Guid.NewGuid()`, machine name | Each run is a different test (Osherove, p. 160) | Fixed value, or a [property](0005_property_based_testing.md) with a logged seed |
 
 Sensitive assertion, after somebody edited the greeting:
 
@@ -121,7 +145,7 @@ Assert.Equal("Thanks Ada, you pay EUR 36.00. See you soon.", message); // fails:
 Assert.Contains("EUR 36.00", message);                                 // passes
 ```
 
-Strong and sensitive are different. Be exact about what the requirement says, and loose about the rest.
+Strong and sensitive are different. Be exact about what the requirement says, and loose about the rest. The same goes for order and extra fields: [overspecification](0016_maintaining_tests.md#overspecification).
 
 Many tests check the same text? Put the format in one helper. New wording then changes one line:
 
@@ -150,7 +174,9 @@ Real clock: the fix is on [designing for testability](0008_designing_for_testabi
 | **Eager test** | Many acts, many unrelated asserts | The first failure hides the rest | Split by behaviour |
 | **Unclear assertion** | `Assert.True(total == 3.69m)` | Says `Expected: True, Actual: False` | `Assert.Equal(3.69m, total)` says `Actual: 1.23` |
 | **Mystery guest** | `Load("test4.json")`, a magic ID in a shared database | The reason for the result is not in the test | Build the data in the test, or name what matters |
-| **General fixture** | One big setup, each test uses a bit | Which part matters? | A builder with defaults; set only what matters |
+| **Magic value** | `Quote("xK9!", [], 0)` | What is `0`? Does `xK9!` matter? | Name it: `noExtras`, `sunday`. Say what does **not** matter too: `"any plate"` (Osherove, pp. 189–190) |
+| **Act inside the assert** | `Assert.Equal(3m, Charge(3, true).Net)` in a long line | Hard to read and to debug | `Bill bill = Charge(...)` first (Osherove, p. 190) |
+| **General fixture** | One big setup, each test uses a bit | Which part matters? Doubles made there are easy to miss (Osherove, p. 191) | A builder with defaults; set only what matters |
 | **Duplication** | Same ten lines in every test | One change, many edits | Helper, builder or `[Theory]` |
 
 **Test data builder**: makes a valid object with defaults. The test sets only what matters to its case (pp. 264–266). In C#, optional parameters are enough:
@@ -161,7 +187,7 @@ static Order AnOrder(decimal total = 100m, string country = "IE", CustomerType c
 Order order = AnOrder(customer: CustomerType.Company); // the reader sees what this test is about
 ```
 
-Do not chase every repeated line. The book accepts a little duplication. Google's testing chapter prefers tests that are descriptive over tests that never repeat ("DAMP, not DRY").
+Do not chase every repeated line. The book accepts a little duplication. Google's testing chapter prefers tests that are descriptive over tests that never repeat ("DAMP, not DRY"). Osherove wants DRY in tests too, through helper methods, but not when it hurts reading (p. 175). When the two clash, trust wins: repeat a literal rather than compute it (p. 155).
 
 ## Flaky
 
@@ -179,7 +205,7 @@ Causes in a study of fixes to flaky tests in open source projects (Luo et al., 2
 - 24% of the fixes changed the code under test, and most of those fixed a real bug. Do not only retry or delete: find the cause.
 - To find order dependence, run the test alone, then with the whole suite.
 
-Browser waiting is in [end-to-end tests](0010_end_to_end_tests.md#waiting).
+Browser waiting is in [end-to-end tests](0010_end_to_end_tests.md#waiting). What to do with a flaky test: [handling a flaky test](0016_maintaining_tests.md#handling-a-flaky-test).
 
 ## Questions
 
@@ -222,6 +248,7 @@ Browser waiting is in [end-to-end tests](0010_end_to_end_tests.md#waiting).
 ## Sources
 
 - Aniche (2022), *Effective Software Testing*, ch. 10: principles pp. 259–267 (strong assertions p. 261, break on purpose pp. 261–262, builders pp. 264–266); smells pp. 267–272 (one-assertion rule p. 268, resource optimism and mystery guest pp. 268–269, general fixture p. 269, sensitive assertions pp. 270–272). "Copied formula", "happy path only", "skipped", "logic in the test" and the assertions that cannot fail are not from its smell list.
+- Osherove with Khorikov (2024), *The Art of Unit Testing*, 3rd ed.: trust p. 150; logic in tests pp. 153–156; false trust pp. 156–161; DRY p. 175; magic values and separate act pp. 189–191; setup pp. 191–192.
 - [Luo et al. (2014), An Empirical Analysis of Flaky Tests](https://mir.cs.illinois.edu/marinov/publications/LuoETAL14FlakyTestsAnalysis.pdf) (causes, 78%, 24%)
 - [Microsoft Learn: unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices) (no logic in tests, one act, clock seams)
 - [xUnit2021](https://xunit.net/xunit.analyzers/rules/xUnit2021), [`TimeProvider`](https://learn.microsoft.com/en-us/dotnet/standard/datetime/timeprovider-overview)

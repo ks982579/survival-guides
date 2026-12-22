@@ -1,6 +1,6 @@
 # When to Use Test Doubles
 
-What to replace, what to keep real, what each double costs, and how to spot a test that only tests its own mocks. The kinds of double are in [testing basics](../languages/c_sharp/tooling/0007_testing_basics.md#kinds-of-test-double). The syntax is in [NSubstitute](../languages/c_sharp/tooling/0010_mocking_with_nsubstitute.md).
+What to replace, what to keep real, what each double costs, and how to spot a test that only tests its own mocks. The kinds of double are in [testing basics](../languages/c_sharp/tooling/0007_testing_basics.md#kinds-of-test-double). The syntax is in [NSubstitute](../languages/c_sharp/tooling/0010_mocking_with_nsubstitute.md) and, for TypeScript, [stubs and mocks](../languages/javascript/testing/0003_stubs_and_mocks.md).
 
 ## The trade
 
@@ -39,6 +39,8 @@ Microsoft's advice for `DbContext`:
 | EF in-memory provider | "Highly discouraged". No transactions, no raw SQL |
 | Mocked `DbSet` for queries | Avoid. LINQ runs in .NET, not as SQL |
 
+Osherove gives the same advice for any in-memory database: harder to set up than a stub, and weaker proof than the real one. Use a stub in unit tests and the real database in integration tests, unless you use only a small, standard part of SQL (p. 16).
+
 Which database to use: [integration testing with databases](../languages/c_sharp/tooling/0013_integration_testing_databases.md#which-database-to-test-against).
 
 ## Do not mock what you do not own
@@ -48,6 +50,8 @@ A mock of a library says what you **think** the library does. An upgrade changes
 1. Wrap it in a small interface in your own words: `IRateSource.GetAsync("USD")`.
 2. Double that interface everywhere else.
 3. Test the wrapper against the real library.
+
+Give the wrapper only the methods your code needs, not a copy of the library ([interface segregation](../software_design/0000_solid_principles.md#i-interface-segregation)). A new version of the library then changes one file, not every test (Osherove, pp. 100–101, 109).
 
 For an `HttpClient` wrapper, keep the real `HttpClient` and replace only its handler. URL building, status handling and JSON parsing then really run:
 
@@ -80,6 +84,8 @@ The body is still your guess at what the service sends. Only a call to the real 
 
 Verifying a query is noise: if the code did not ask, the result is wrong anyway.
 
+One dependency can be both. A payment API takes the charge (command) and answers "declined" (query). In each test, use it as one of the two: stub the answer, or check the call.
+
 **A loop that calls another system needs two more tests** (pp. 152, 157–158). One item fails: the others must still be sent, and the failure reported. Nothing to send: `DidNotReceive()`.
 
 ```csharp
@@ -87,6 +93,28 @@ billing.When(b => b.Send(second)).Do(_ => throw new TimeoutException());
 Assert.Equal([second], sender.SendAll([first, second, third])); // returns the failed ones
 billing.Received(1).Send(third);                                // the one after the failure
 ```
+
+### How many mocks?
+
+A **mock** here is a double the test asserts on. Osherove's rules (pp. 88–89, 118–119):
+
+| Rule | Why |
+|---|---|
+| Any number of stubs, usually **one mock** per test | Each mock is a separate requirement. If the first check fails, the later ones do not run |
+| Mocks in about 2–5% of tests, near zero in functional code | Most code returns a value or changes state. Check that instead |
+
+The 2–5% is one author's experience, not a study. My view: code that mainly sends messages needs more. Aniche allows [several assertions for one behaviour](0011_good_tests_and_test_smells.md); Osherove is stricter when they check calls.
+
+Mocking libraries (Osherove: **isolation frameworks**, because they make stubs too, p. 104) make every check easy, so tests collect checks nobody needs:
+
+| Trap | Instead |
+|---|---|
+| Checks that one internal method called another | Check what comes out: result, state, or call to another system |
+| Checks a call because it can | Name the requirement first. No name, no check |
+| Two mocks, and a name like `Order_works` | One test per outcome, each with its own name |
+| So many doubles that the test is hard to read | Remove checks, or split the test |
+
+Too many checks on calls is **overspecification**: see [maintaining tests](0016_maintaining_tests.md#overspecification).
 
 ## Tests that test the mock
 
@@ -148,6 +176,8 @@ Stubs know which method is called. A fake only knows the data.
 | Cannot use the real one | Mock or stub. Rarely a fake: it can drift too | Prefer a fake, with its own contract tests |
 | Interaction tests | Good when the interaction is the point | Only for calls that change state. Prefer state |
 
+Osherove also starts from return values and state, and uses a mock only when nothing else shows the behaviour (p. 120). That book counts two kinds of double, stub and mock, and calls an in-memory database a stub (p. 64). Here it is a fake.
+
 The classical and mockist schools are in [testing basics](../languages/c_sharp/tooling/0007_testing_basics.md#what-makes-a-test-good). Book: a class that forces many doubles on its tests may be badly designed. See [signs of hard-to-test code](0008_designing_for_testability.md#signs-in-the-tests).
 
 ## In an existing suite
@@ -159,6 +189,7 @@ The classical and mockist schools are in [testing basics](../languages/c_sharp/t
 | `Received` on a method that returns data | Verifies a query |
 | `Substitute.For<T>` | `T` is an entity, a `DbSet`, or a library type |
 | Lines of `.Returns` against lines of assert | Mostly setup |
+| `Received` on several doubles in one test | Several requirements in one test |
 | `.Throws`/`ThrowsAsync` | Never used: failure of the dependency is untested |
 | Each doubled port | No integration test for the real one |
 
@@ -196,9 +227,16 @@ The first is fatal: the test cannot fail for a real bug. The others weaken it.
 > [!answer]-
 > A stub is set up per method, so it knows which method the code calls. A fake holds the data and answers any method.
 
+> [!question]
+> Why one mock per test, but many stubs?
+
+> [!answer]-
+> Each mock checks a separate requirement, and a failed check hides the ones after it. Stubs only bring data in, and nobody asserts on them.
+
 ## Sources
 
 - Aniche (2022), *Effective Software Testing*, ch. 6: why doubles pp. 141–143; stub queries, mock commands pp. 152–153; exceptions pp. 157–158; disadvantages pp. 159–160; what to mock pp. 160–164; types you do not own pp. 166–168; the Google guidelines and the author's view pp. 168–169.
+- Osherove (2024), *The Art of Unit Testing*, 3rd ed.: in-memory databases p. 16; incoming and outgoing dependencies pp. 62–64; one mock per test pp. 88–89; interfaces you own, shaped to your needs pp. 100–101; wrapping a library p. 109; traps of mocking libraries pp. 117–119; summary p. 120.
 - [Software Engineering at Google, ch. 13: Test Doubles](https://abseil.io/resources/swe-book/html/ch13.html)
 - [EF Core: choosing a testing strategy](https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy)
 - Every result in the tables was run: NSubstitute 6.2.0, xunit.v3 4.0.4, .NET SDK 10.0.116, Linux x64.

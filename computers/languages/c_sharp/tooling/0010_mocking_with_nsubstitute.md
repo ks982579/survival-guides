@@ -146,7 +146,7 @@ NSubstitute.Exceptions.CouldNotSetReturnDueToNoLastCallException : Could not fin
 
 The warning is from `NSubstitute.Analyzers.CSharp`, at build time. The exception is at run time.
 
-Code that reads `DateTime.Now` directly cannot be controlled from a test. Microsoft calls the fix a **seam**: hide the static call behind an interface and inject it.
+Code that reads `DateTime.Now` directly cannot be controlled from a test. Microsoft's fix is to make a [seam](../../../software_testing/0013_legacy_code_and_production.md#seams): hide the static call behind an interface and inject it.
 
 ## Questions
 
