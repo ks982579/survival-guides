@@ -21,9 +21,10 @@ The lead is the session the author talks to. The lead plans, launches agents, ch
 5. **Write the brief.** Fill in the drafting brief below and save it in the scratchpad.
 6. **Launch the drafting agents together.** One to four related chapters each, about 20,000 to 35,000 words. Each page, new or existing, has exactly one owner.
 7. **Review.** Up to about 15 pages: the lead reads every page. More: use review agents, each owning whole directories.
-8. **Run the checks.** `scripts/check_pages.py` in this skill. Re-run a sample of the snippets.
-9. **Copy to the repo and commit** on the drafts branch. The author pushes.
-10. **Log the book** in `books-covered.md`. Report book errors and open questions to the author.
+8. **Check for gaps.** New agents, who did not draft, compare the book with the guide section by section. They report omissions and misquotes. The lead applies them. Tell the author what was left out.
+9. **Run the checks.** `scripts/check_pages.py` in this skill. Re-run a sample of the snippets.
+10. **Copy to the repo and commit** on the drafts branch. The author pushes.
+11. **Log the book** in `books-covered.md`. Report book errors and open questions to the author.
 
 ## Converting
 
@@ -93,6 +94,7 @@ Files and line counts. Book errors with evidence. Anything left out as unverifie
 
 - Book examples often fail to build, or use old versions. Running them finds this. Reading does not.
 - Agents on neighbouring chapters repeat each other. Name the likely overlaps in the brief.
+- A guide stands alone. The author's reason for wanting it may add emphasis. It must not decide what is left out.
 - Agent reports say what was intended. Check the files.
 - Re-check the strongest claims with separate code, not only the agent's own project.
 - A summary or checklist page is the lead's job: it needs every chapter. Ask each agent for its candidates in the report.

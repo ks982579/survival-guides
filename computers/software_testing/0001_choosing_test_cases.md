@@ -18,6 +18,10 @@ Book's process (pp. 45–46). Repeat steps when you find something new.
 | 6. Automate | One concrete input and one exact expected output per case | Tests |
 | 7. Augment | Use experience: what else could break? | A few extra cases |
 
+The steps work for a method, an endpoint or a whole feature (pp. 27, 57). A larger part has more inputs and outputs, such as stored rows and calls to other systems.
+
+The specification does not say what should happen? Ask. See [why a case was missed](0003_code_coverage.md#using-coverage-well).
+
 ## Partitions
 
 A **partition** (equivalence class) is a set of inputs that the program should treat the same way. One value stands for the whole set.
@@ -47,6 +51,7 @@ Five partitions. A suite that tests 12, 15 and 18 people has three tests but cov
 | Type | Try |
 |---|---|
 | String | null, empty, one character, many characters, spaces or special characters |
+| Text with a format (postcode, email) | Valid. Too short, too long. Wrong case. Right characters, wrong order. Spaces around it |
 | Number | Below, inside and above each range. Zero. Negative |
 | Collection | null, empty, one item, many items. Different order. Duplicates. All items the same |
 | `bool` | true, false |
@@ -124,7 +129,9 @@ public void Middle_of_each_partition(int people, int expected) =>
 ```
 
 ```
-Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3
+Test run summary: Passed!
+  total: 3
+  failed: 0
 ```
 
 Both sides of each boundary:
@@ -148,11 +155,14 @@ public void Rejects_group_sizes_outside_1_to_50(int people) =>
 ```
 
 ```
-Failed Fees.GroupEdges.Each_side_of_each_boundary(people: 25, expected: 20)
- Assert.Equal() Failure: Values differ
-Expected: 20
-Actual:   10
-Failed!  - Failed:     1, Passed:     7, Skipped:     0, Total:     8
+failed Fees.GroupEdges.Each_side_of_each_boundary(people: 25, expected: 20)
+  Assert.Equal() Failure: Values differ
+  Expected: 20
+  Actual:   10
+
+Test run summary: Failed!
+  total: 8
+  failed: 1
 ```
 
 25 finds it: `> 25` should be `>= 25`. Eight values test all four boundaries and all five partitions. No middle value is needed.
@@ -178,7 +188,10 @@ A partition with a boundary at **each** end gets this check for free. In the dis
 
 - Book: decide by the cost of failure. High cost: more corner cases, more techniques. Low cost: less is fine (p. 55).
 - Domain knowledge still matters. The book adds two numbers held as lists of digits. The specification never says "carry", but carry cases find the bug (pp. 46–52).
-- That bug was **missing** code. Four casual tests had already reached 100% branch coverage, ignoring the input checks (pp. 47–48).
+- That bug was **missing** code. Four casual tests had already reached 100% branch coverage, ignoring the input checks (pp. 47–48, 54).
+- While coding, write corner cases down and keep going. Test them systematically afterwards (pp. 14–15).
+- Stop when you have repeated the steps and find no new case.
+- Simple code has fewer bugs, not none. It still needs tests.
 
 ## Recognise it in a test suite
 
@@ -231,4 +244,4 @@ An input that reaches a partition proves nothing without a check on the result. 
 - Aniche (2022), *Effective Software Testing*, ch. 2: partitions pp. 35–37; boundaries, on, off, in and out points pp. 37–39; seven steps pp. 45–46; digit-list example pp. 46–54; how far, on and off points, input choice, nulls pp. 55–56; state pp. 57–58. Ch. 1: list partitions pp. 5–10.
 - [ISTQB Foundation Level syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), sections 4.2.1 and 4.2.2 (equivalence partitioning, 2-value and 3-value boundary value analysis)
 - [Nullable reference types](https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references) (compile-time only, run-time behaviour unchanged)
-- Tests run with xUnit 2.9.3 on .NET SDK 10.0.116, Linux x64. Output is shortened: stack trace and timing removed.
+- Tests run with xunit.v3 4.0.4 on .NET SDK 10.0.116, Linux x64. Output is shortened: file paths, stack trace, timing and some counts removed.

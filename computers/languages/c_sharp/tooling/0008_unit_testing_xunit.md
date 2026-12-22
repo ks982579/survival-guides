@@ -4,7 +4,7 @@ xUnit.net (xUnit): project setup, `dotnet test`, `[Fact]` and `[Theory]` with da
 
 ## Which xUnit: v2 or v3
 
-`dotnet new xunit` on SDK 10.0.115 gives **xUnit v2** (`xunit` 2.9.3). xUnit v2 is in maintenance mode: "Critical bug fixes will be issued, but no new feature work is being done." The current major version is v3 (`xunit.v3` 4.0.3), with its own template (`dotnet new install xunit.v3.templates`, then `dotnet new xunit3`). These pages use v2, as the template and the book do. Where v3 differs, it says so.
+`dotnet new xunit` on SDK 10.0.115 gives **xUnit v2** (`xunit` 2.9.3). xUnit v2 is in maintenance mode: "Critical bug fixes will be issued, but no new feature work is being done." The current major version is v3 (`xunit.v3` 4.0.4), with its own template (`dotnet new install xunit.v3.templates`, then `dotnet new xunit3`). **New project: choose v3.** It needs .NET 8+ or .NET Framework 4.7.2+, and an SDK-style project. The C# tooling pages use v2, as the built-in template and the book do. Where v3 differs, they say so. The [software testing guide](../../../software_testing/0000_testing_principles_and_levels.md) uses v3.
 
 | | v2 (template) | v3 |
 |---|---|---|
@@ -16,7 +16,7 @@ xUnit.net (xUnit): project setup, `dotnet test`, `[Fact]` and `[Theory]` with da
 | Skip at run time | No | `Assert.Skip("reason")`, `Assert.SkipWhen(...)`, `Assert.SkipUnless(...)` |
 | Current test info | No | `TestContext.Current` (e.g. `.CancellationToken`) |
 | Assembly-wide fixture | No | `[assembly: AssemblyFixture(typeof(T))]` |
-| `dotnet test` on SDK 10 | Works (VSTest) | xunit.v3 4.x needs MTP mode (below) |
+| `dotnet test` on SDK 10 | Works (VSTest) | Needs MTP mode (below), or the package `xunit.v3.mtp-off` plus the VSTest packages |
 
 `xunit.v3` 4.0.3 under plain `dotnet test` on SDK 10 fails at build:
 
@@ -24,7 +24,7 @@ xUnit.net (xUnit): project setup, `dotnet test`, `[Fact]` and `[Theory]` with da
 error : Testing with VSTest target is no longer supported by Microsoft.Testing.Platform on .NET 10 SDK and later. If you use dotnet test, you should opt-in to the new dotnet test experience.
 ```
 
-Fix: a `global.json` next to the solution switches `dotnet test` to **Microsoft.Testing.Platform (MTP)** mode:
+Fix: a `global.json` next to the solution (the `xunit3` template adds it) switches `dotnet test` to **Microsoft.Testing.Platform (MTP)** mode:
 
 ```json
 {
@@ -51,6 +51,8 @@ The template's packages (SDK 10.0.115). It also adds `<Using Include="Xunit" />`
 | `coverlet.collector` | 6.0.4 | Code coverage: `dotnet test --collect "XPlat Code Coverage"` writes `TestResults/<guid>/coverage.cobertura.xml`. Update it: 6.0.4 can [over-report branches](../../../software_testing/0003_code_coverage.md#traps-in-the-branch-number) |
 
 ## `dotnet test`
+
+For v2. On v3 in MTP mode, `--logger` and `--collect` fail: use `--output Detailed` and [`--coverlet`](../../../software_testing/0003_code_coverage.md#measuring-it-in-net).
 
 | Command | Does |
 |---|---|

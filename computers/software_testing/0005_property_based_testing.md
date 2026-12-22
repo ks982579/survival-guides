@@ -21,7 +21,7 @@ Both are open source and had releases in the last three months (checked December
 | | CsCheck 5.0.2 | FsCheck 3.6.0 |
 |---|---|---|
 | Written for | C# | F#, with a C# API (`FsCheck.Fluent`) |
-| Test framework | Any: call `.Sample(...)` inside a `[Fact]` | Any, plus a `[Property]` attribute from `FsCheck.Xunit` (v2) or `FsCheck.Xunit.v3` |
+| Test framework | Any: call `.Sample(...)` inside a `[Fact]` | Any, plus a `[Property]` attribute from `FsCheck.Xunit.v3` (xUnit v2: `FsCheck.Xunit`) |
 | Own types | Build a `Gen<T>`. Shrinking is automatic | Generator and shrinker are separate (an `Arbitrary`) |
 | Targets | .NET 10 and later | .NET Standard 2.0, so older projects too |
 | Extra packages | None | `FSharp.Core` |
@@ -64,11 +64,11 @@ public void Shares_add_up_to_the_total() =>
 ```
 
 ```
-CsCheck.CsCheckException : Set seed: "5yL_dPsSqVN5" or -e CsCheck_Seed=5yL_dPsSqVN5 to reproduce (2 shrinks, 88 skipped, 100 total).
-(2630, 3)
+CsCheck.CsCheckException : Set seed: "8XYDaqCbvM66" or -e CsCheck_Seed=8XYDaqCbvM66 to reproduce (10 shrinks, 82 skipped, 100 total).
+(557, 3)
 ```
 
-2630 cents between 3 people loses 2 cents. The fix gives the leftover cents out one by one:
+557 cents between 3 people loses 2 cents. The fix gives the leftover cents out one by one:
 
 ```csharp
 public static int[] Split(int totalCents, int people)
@@ -99,7 +99,7 @@ public void Shares_differ_by_at_most_one_cent() =>
 
 | Want | Write | Result on the buggy code |
 |---|---|---|
-| A simpler failing input | `.Sample(..., iter: 100_000)` | Three runs gave `(6, 4)`, `(1, 2)`, `(2, 8)` |
+| A simpler failing input | `.Sample(..., iter: 100_000)` | Three runs gave `(2, 9)`, `(3, 5)`, `(1, 2)` |
 | Exactly the same failure again | `.Sample(..., seed: "7bKwoNGXvh62", iter: 1)` | `(1, 2)` |
 
 CsCheck shrinks by generating more random inputs and keeping smaller failures. More iterations give simpler ones.
@@ -115,14 +115,15 @@ When a property fails, add the input as a normal `[InlineData]` row. The next ra
 | **Idempotence** | Doing it twice equals doing it once | Normalising a phone number |
 | **Oracle** | Same answer as a simpler or older version | New fast query against the old slow one |
 | **Metamorphic** | A known input change gives a known output change | Adding an item never lowers the basket total |
+| **Known answer** | Build the input around the answer | Insert a value that cannot already be in the list, then search for it |
 | **Range rule** | One answer for a whole partition | Every order of 50 or more ships free |
 | **Model-based** | Random sequences of operations match a simple model | Add and remove on a basket against a `Dictionary` |
 
 Trap: copying the production formula into the test. Both then share the same bug.
 
-## Two traps with random inputs
+## Traps with random inputs
 
-**Boundaries.** Random values can miss an exact boundary. I looked for a bug at exactly 5000 in `Gen.Int[0, 10_000]`: 3 of 500 runs of 100 inputs found it. FsCheck starts small: the largest `int` it tried in one default run of 100 was 89. Keep boundary cases as normal examples.
+**Boundaries.** Random values can miss an exact boundary. I looked for a bug at exactly 5000 in `Gen.Int[0, 10_000]`: 6 of 500 runs of 100 inputs found it. FsCheck starts small: the largest `int` it tried in one default run of 100 was 96. Keep boundary cases as normal examples.
 
 **Distribution.** Check that every partition gets enough inputs. Return a string from `Sample` to count them:
 
@@ -134,11 +135,15 @@ Bills.Sample((total, people) => total % people == 0 ? "even" : "leftover",
 ```
  |          | Count |       % |
  |----------|------:|--------:|
- | leftover | 8,195 |  81.95% |
- | even     | 1,805 |  18.05% |
+ | leftover | 8,226 |  82.26% |
+ | even     | 1,774 |  17.74% |
 ```
 
 (Timing columns removed.) If one partition is rare, write a separate generator and property for it.
+
+**Impossible or slow generators.** Ten unique numbers from 2 to 8 do not exist. Rare inputs take long to find. Build valid values directly. Do not generate anything and filter (p. 138).
+
+**Unreal data.** Inputs far from real use prove little about real use.
 
 ## When it is worth it
 
@@ -182,7 +187,7 @@ No property tests is not a fault. It is a missed chance only for code in the "wo
 > Why keep boundary examples when you have property tests?
 
 > [!answer]-
-> Random inputs can miss an exact boundary. In the run on this page, a bug at one value out of 10,001 was found in 3 of 500 runs.
+> Random inputs can miss an exact boundary. In the run on this page, a bug at one value out of 10,001 was found in 6 of 500 runs.
 
 > [!question]
 > Why is "the shares add up to the total" not enough on its own?
@@ -202,4 +207,4 @@ No property tests is not a fault. It is a missed chance only for code in the "wo
 - [CsCheck](https://github.com/AnthonyLloyd/CsCheck) (shrinking, 100 iterations, `iter`, seed, classify, model-based and metamorphic testing) and its [comparison page](https://github.com/AnthonyLloyd/CsCheck/blob/master/docs/Comparison.md), written by the CsCheck author
 - [FsCheck](https://github.com/fscheck/FsCheck), [releases](https://github.com/fscheck/FsCheck/releases) and [quick start](https://fscheck.github.io/FsCheck/QuickStart.html)
 - [fast-check](https://github.com/dubzzz/fast-check)
-- Targets and dependencies were read from the NuGet packages. Output is real: CsCheck 5.0.2, FsCheck.Xunit 3.6.0, xUnit 2.9.3, .NET SDK 10.0.116, Linux x64. The examples in "Finding properties" were not run, apart from the bill invariant.
+- Targets and dependencies were read from the NuGet packages. Output is real: CsCheck 5.0.2, FsCheck.Xunit.v3 3.6.0, xunit.v3 4.0.4, .NET SDK 10.0.116, Linux x64. The examples in "Finding properties" were not run, apart from the bill invariant.

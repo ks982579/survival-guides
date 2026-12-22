@@ -111,6 +111,37 @@ Write the test before the code. Cycle: **Red-Green-Refactor**.
 | Bugs found early cost less | The tests themselves need maintenance |
 | Change code without fear | Harder for integration tests and large features than for unit tests |
 
+**How to start:** list a few example inputs with their outputs. Take the simplest one first. After each green test, stop and ask what to improve, and add new examples to the list. Leave null and boundary cases for later.
+
+### When to use it
+
+| Use TDD | Skip it |
+|---|---|
+| The design is not clear yet | You know the problem and the solution well |
+| The problem is complex or new to you | You cannot even say what the first test would be |
+
+Aniche does not use it all the time. Tests written after the code also work, if they come soon: not at the end of the day or the sprint.
+
+### TDD is not complete testing
+
+TDD tests guide the **code**. They follow the examples you thought of while building. Afterwards, change your focus and look for missing cases: [choosing test cases](../../../software_testing/0001_choosing_test_cases.md), then [coverage](../../../software_testing/0003_code_coverage.md). Keep the TDD tests as part of the suite.
+
+### Two schools
+
+| | Classicist (Detroit, inside-out) | London (mockist, outside-in) |
+|---|---|---|
+| Starts at | Business rules and entities | The UI or controller |
+| Then goes to | The outside | The inside |
+| Mocks | Avoids them | Uses them to design how objects work together |
+
+Mixing them is fine. Aniche starts inside, and mocks where one unit's bug would break another unit's tests.
+
+### What research says
+
+Results are mixed. Some studies found fewer defects or better class design. A review of 14 papers found no consistent effect on internal code quality. Many studies used students or toy projects.
+
+Fucci et al. measured 39 professionals: small, steady steps went with better quality and productivity. Writing the test **first** had no important influence. So the short cycle matters more than the order.
+
 ## Questions
 
 > [!question]
@@ -143,8 +174,16 @@ Write the test before the code. Cycle: **Red-Green-Refactor**.
 > [!answer]-
 > Red: write a failing test for new behaviour. Green: write the least code to pass it. Refactor: clean up while all tests stay green.
 
+> [!question]
+> You finished a feature with TDD. Is it fully tested?
+
+> [!answer]-
+> No. TDD tests guide the code and follow your examples. Look for missing partitions, boundaries and branches afterwards.
+
 ## Sources
 
 - [Unit testing best practices for .NET](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices) (good-test traits, coverage is not a goal, fake/mock/stub wording, `Method_Scenario_ExpectedBehavior` names, AAA, no logic in tests, one Act, test private methods through public ones)
 - [Mocks Aren't Stubs](https://martinfowler.com/articles/mocksArentStubs.html), Martin Fowler (classic vs mockist, kinds of double)
+- Aniche (2022), *Effective Software Testing*, ch. 8: example list and cycle pp. 199–200; when to use TDD pp. 208–209; research pp. 209–211; schools pp. 211–212; TDD and testing p. 212
+- [Fucci et al. (2016), Does it really matter to test-first or to test-last?](https://arxiv.org/abs/1611.05994) (39 professionals; order had no important influence)
 - Price (2025), *Tools and Skills for .NET 10*, ch. 11: test types pp. 414–415; terms table 11.1 p. 416; good tests pp. 416–417; outcomes tables 11.2–11.3 pp. 417–418; doubles and CQS p. 418; TDD pp. 419–420; isolation and naming pp. 421–422; AAA p. 425; positive and negative results p. 433; red flags pp. 433–434. Ch. 12: integration test definition and test pyramid p. 462.

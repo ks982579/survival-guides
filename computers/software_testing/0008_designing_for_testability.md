@@ -156,6 +156,8 @@ Book's most important advice: domain code (rules) and infrastructure code (SQL, 
 | Ten input combinations | Ten slow tests, so often one | Ten rows in a `[Theory]` |
 | Test the SQL | Together with the rules | Alone, against a real database |
 
+The UI counts as outside too (p. 174). A price rule inside a React component needs a rendered page to test. Move it to a plain function and test that.
+
 How: the core owns an interface (a **port**), the outside implements it (an **adapter**). See [clean architecture](../software_design/0005_clean_architecture.md#the-dependency-rule) and [dependency inversion](../software_design/0000_solid_principles.md#d-dependency-inversion). Wiring: [dependency injection](../languages/c_sharp/packages/0009_dependency_injection.md).
 
 Not every class needs an interface. Book: only where there is more than one implementation. A test double counts as a second one in practice.
@@ -226,4 +228,4 @@ grep -rnE "Thread\.Sleep|Task\.Delay" --include=*.cs tests              # real w
 - [TimeProvider overview](https://learn.microsoft.com/en-us/dotnet/standard/datetime/timeprovider-overview), [testing with FakeTimeProvider](https://learn.microsoft.com/en-us/dotnet/core/extensions/timeprovider-testing)
 - [Microsoft Fakes](https://learn.microsoft.com/en-us/visualstudio/test/isolating-code-under-test-with-microsoft-fakes?view=visualstudio) (Enterprise edition, shims)
 - [Playwright: Clock](https://playwright.dev/docs/clock) (not run here)
-- C# examples run with Microsoft.Extensions.TimeProvider.Testing 11.1.0, NSubstitute 6.2.0, xUnit 2.9.3, .NET SDK 10.0.116, Linux x64.
+- C# examples run with Microsoft.Extensions.TimeProvider.Testing 11.1.0, NSubstitute 6.2.0, xunit.v3 4.0.4, .NET SDK 10.0.116, Linux x64.

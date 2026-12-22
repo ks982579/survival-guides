@@ -25,8 +25,11 @@ $$\text{mutation score} = \frac{\text{killed} + \text{timeout}}{\text{killed} + 
 dotnet new tool-manifest          # once per repo
 dotnet tool install dotnet-stryker
 cd Shop.Tests                     # run from the unit test project
-dotnet stryker
+dotnet stryker -t mtp             # xUnit v3. For xUnit v2: dotnet stryker
 ```
+
+> [!warning] xUnit v3 needs `-t mtp`
+> Stryker's default runner is VSTest. With xUnit v3 it gave a false score: **0.00%** for both suites below, every mutant "survived". It logged `It looks like the test coverage capture failed`. This is a [known open bug](https://github.com/stryker-mutator/stryker-net/issues/3920). Without the VSTest packages it stops at test discovery instead. Stryker calls the MTP runner a preview, so check a result by hand now and then.
 
 - Needs the .NET 10 runtime or newer. The project under test may target an older version.
 - Writes an HTML report to `StrykerOutput/`. It shows each mutant in the source.
@@ -34,6 +37,7 @@ dotnet stryker
 
 | Option | Does |
 |---|---|
+| `-t mtp` | Runs tests on Microsoft.Testing.Platform |
 | `-m "**/Shipping.cs"` | Mutates only matching files. Start here |
 | `--since:main` | Mutates only code changed since `main` |
 | `--break-at 60` | Fails the run (non-zero exit code) below 60% |
@@ -146,7 +150,7 @@ public void Voucher_is_applied()
 | Two scores compare | Tools and settings create different mutants |
 | The parts work together | It judges the tests you ran, usually unit tests. See [integration tests](0009_integration_tests.md) |
 
-**Cost**: up to one test run per mutant. Stryker lowers this by running only the tests that cover each mutant (`perTest`, the default). For the short method above the tests take about 15 ms and the whole Stryker run about 9 s. The cost grows with both code size and test time.
+**Cost**: up to one test run per mutant. Stryker lowers this by running only the tests that cover each mutant (`perTest`, the default). For the short method above `dotnet test` takes about 0.4 s and the whole Stryker run about 8 s. The cost grows with both code size and test time.
 
 - Run it on important logic: prices, permissions, calculations. Not on the whole system.
 - In a pull request, use `--since`. Google does the same: it mutates changed, covered lines and shows a few mutants in code review.
@@ -204,4 +208,4 @@ No tool available? The first two checks need only an editor.
 - Stryker docs: [getting started](https://stryker-mutator.io/docs/stryker-net/getting-started/), [configuration](https://stryker-mutator.io/docs/stryker-net/configuration/), [mutations](https://stryker-mutator.io/docs/stryker-net/mutations/), [ignoring mutants](https://stryker-mutator.io/docs/stryker-net/ignore-mutations/), [states and metrics](https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/), [equivalent mutants](https://stryker-mutator.io/docs/mutation-testing-elements/equivalent-mutants/), [StrykerJS](https://stryker-mutator.io/docs/stryker-js/introduction/)
 - [A Comprehensive Study of Pseudo-tested Methods](https://arxiv.org/abs/1807.05030), Vera-Pérez et al., 2018
 - [State of Mutation Testing at Google](https://research.google/pubs/state-of-mutation-testing-at-google/), Petrović and Ivanković, 2018
-- Scores are real output from Stryker.NET 5.2.0 on .NET SDK 10.0.116, xUnit 2.9.3, Linux x64. The empty `ApplyVoucher`, the disable comment and `--break-at 60` were run too. `--since` was not run.
+- Scores are real output from Stryker.NET 5.2.0 (`-t mtp`) on .NET SDK 10.0.116, xunit.v3 4.0.4, Linux x64. The weak suite scored the same on xUnit 2.9.3 with the default runner. The empty `ApplyVoucher`, the disable comment and `--break-at 60` were run too. `--since` was not run.

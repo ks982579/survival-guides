@@ -158,6 +158,13 @@ A fixed wait is too short on a slow day and wasted time on a fast one.
 
 In 1.66.1 the missing `await` failed the test with `Test ended.`, even when the text was right. Do not rely on that. Turn on the lint rule `@typescript-eslint/no-floating-promises`.
 
+## Where it runs
+
+- Do not write the base URL in tests. Set `use.baseURL` from an environment variable. The same tests then run locally and in CI.
+- Run one browser locally and all supported browsers in CI. List them under `projects` in `playwright.config.ts`. Pick one with `--project=firefox`.
+
+Book p. 254 gives the same advice for Selenium.
+
 ## Retries hide flakiness
 
 By default, failing tests are not retried. With retries, a test that fails and then passes is reported as **flaky**, and the run still succeeds. The `waitForTimeout` test above, against a server that is slow only once:

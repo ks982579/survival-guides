@@ -60,6 +60,12 @@ dotnet run example.cs
 - A file with top-level statements cannot use a file-scoped namespace (CS0116 before, CS8956 after). A block-scoped `namespace X { }` after the statements works. To demo file-scoped namespaces, use a `class Program` with `static void Main()`.
 - `#:include` (multi-file) needs SDK 10.0.300+. Not available on 10.0.1xx.
 
+## Test examples
+
+- New test examples use **xUnit v3** (author decision, 2026-12-22). Do not write NUnit examples.
+- The `tooling/` pages from the second book still use v2 and say where v3 differs.
+- v3 needs a `global.json` that selects Microsoft.Testing.Platform. Coverage: `coverlet.MTP`. Mutation testing: `dotnet stryker -t mtp`.
+
 ## Checking version tags
 
 Confirm a `(C# N+)` tag by compiling with the version before it:

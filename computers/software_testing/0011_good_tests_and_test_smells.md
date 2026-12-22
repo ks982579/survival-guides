@@ -42,7 +42,7 @@ Actual:   Bill { Net = 1.00, Vat = 0.23, Total = 1.23 }
 ```
 
 - Assert **everything the call changes**: all returned fields, stored state, calls to other systems. Check only `Net`, and a VAT bug passes.
-- Work out the expected value from the requirement, not from the code.
+- Work out the expected value from the requirement, not from the code. The book also allows named variables, `value * tax` (p. 266). A literal with a comment is safer: `250m // 2500 * 0.1`.
 - `Assert.NotNull` is fine as a first line before stronger checks. As the only assertion, it is a smoke test.
 - Sometimes a weaker check is right: random output, or a [property](0005_property_based_testing.md) that must hold for all inputs.
 
@@ -86,6 +86,8 @@ The fastest check of any test. Change the code (flip a `<`, delete a line, retur
 | **Easy to read** | Can you see why the expected value is right? | Named values, builder |
 | **Easy to change** | Does a refactoring break it? | Test behaviour, [fewer mocks](0007_when_to_use_test_doubles.md) |
 
+**Slow tests still need a schedule** (p. 259). Fast tests: all the time. Slow tests: when you change the code they cover, before you commit, and in CI.
+
 **One assertion per test?** The book strongly disagrees with that rule. Its view: one **behaviour** per test, with as many assertions as it needs. Compare a whole `record`, or use `Assert.Multiple` to report all failures at once.
 
 ## Test smells
@@ -100,7 +102,7 @@ A **test smell** is a sign of a deeper problem, not proof of one.
 | **Copied formula** | Expected value computed like the code does | Same bug on both sides | Literal value from the requirement |
 | **Logic in the test** | `if`, `switch`, `try/catch` | A branch may skip the assert | One test per case, or `[Theory]` |
 | **Happy path only** | No `Throws`, no empty, null or boundary input | Error paths are untested | Add the missing [partitions](0001_choosing_test_cases.md) |
-| **Skipped for good** | `[Fact(Skip = "fix later")]` | Looks like a test, checks nothing | Fix or delete |
+| **Skipped for good** | `[Fact(Skip = "fix later")]`, `Assert.Skip("fix later")`, `[Fact(Explicit = true)]` (last two: v3) | Looks like a test, checks nothing | Fix or delete |
 
 ### Smells that cause false alarms
 
@@ -121,6 +123,13 @@ Assert.Contains("EUR 36.00", message);                                 // passes
 
 Strong and sensitive are different. Be exact about what the requirement says, and loose about the rest.
 
+Many tests check the same text? Put the format in one helper. New wording then changes one line:
+
+```csharp
+static void AssertShowsTotal(string receipt, decimal total) =>
+    Assert.Contains(FormattableString.Invariant($"EUR {total:0.00}"), receipt);
+```
+
 Order dependence. `Counter.Tickets` is `static`:
 
 ```csharp
@@ -128,9 +137,11 @@ Order dependence. `Counter.Tickets` is `static`:
 [Fact] public void B_second_ticket() { Counter.Tickets++; Assert.Equal(2, Counter.Tickets); } // fails alone
 ```
 
-Run together, both failed: xUnit ran B first. xUnit gives [each test a new class instance](../languages/c_sharp/tooling/0009_xunit_fixtures_and_parallelism.md#one-test-class-instance-per-test), but `static` state survives.
+Run together, the order decides, and xUnit does not go by name. I put this class in two v3 projects. In one, A ran first and both passed. In the other, B ran first and both failed. xUnit gives [each test a new class instance](../languages/c_sharp/tooling/0009_xunit_fixtures_and_parallelism.md#one-test-class-instance-per-test), but `static` state survives.
 
 Real clock: the fix is on [designing for testability](0008_designing_for_testability.md#the-clock-timeprovider).
+
+**Outside service that may be down?** Use a double. If the test must call the real one, skip it when the service is unreachable, and report why (p. 269). A skipped run proves nothing, so watch how often it happens.
 
 ### Smells that waste time
 
@@ -141,6 +152,14 @@ Real clock: the fix is on [designing for testability](0008_designing_for_testabi
 | **Mystery guest** | `Load("test4.json")`, a magic ID in a shared database | The reason for the result is not in the test | Build the data in the test, or name what matters |
 | **General fixture** | One big setup, each test uses a bit | Which part matters? | A builder with defaults; set only what matters |
 | **Duplication** | Same ten lines in every test | One change, many edits | Helper, builder or `[Theory]` |
+
+**Test data builder**: makes a valid object with defaults. The test sets only what matters to its case (pp. 264–266). In C#, optional parameters are enough:
+
+```csharp
+static Order AnOrder(decimal total = 100m, string country = "IE", CustomerType customer = CustomerType.Person) =>
+    new(total, country, customer);
+Order order = AnOrder(customer: CustomerType.Company); // the reader sees what this test is about
+```
 
 Do not chase every repeated line. The book accepts a little duplication. Google's testing chapter prefers tests that are descriptive over tests that never repeat ("DAMP, not DRY").
 
@@ -207,4 +226,4 @@ Browser waiting is in [end-to-end tests](0010_end_to_end_tests.md#waiting).
 - [Microsoft Learn: unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices) (no logic in tests, one act, clock seams)
 - [xUnit2021](https://xunit.net/xunit.analyzers/rules/xUnit2021), [`TimeProvider`](https://learn.microsoft.com/en-us/dotnet/standard/datetime/timeprovider-overview)
 - [Software Engineering at Google, ch. 12](https://abseil.io/resources/swe-book/html/ch12.html) (no logic, DAMP)
-- Outputs are real: .NET SDK 10.0.116, xUnit 2.9.3, coverlet.collector 6.0.4, Linux x64. The unawaited `ThrowsAsync` test ran with `xUnit2021` suppressed.
+- Outputs are real: .NET SDK 10.0.116, xunit.v3 4.0.4, coverlet.MTP 10.1.1, Linux x64. The unawaited `ThrowsAsync` test ran with `xUnit2021` suppressed.

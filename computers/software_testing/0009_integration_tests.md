@@ -84,6 +84,8 @@ HireRow row = Assert.Single(await db.Hires.ToListAsync());
 Assert.Equal(("Ada", new DateOnly(2026, 3, 4), 36m), (row.Customer, row.DueOn, row.Cost));
 ```
 
+To keep lines short, these examples leave out `TestContext.Current.CancellationToken`. xUnit v3 then warns (`xUnit1051`).
+
 Reading back through the API (`GET` after `POST`) also works, and does not tie the test to the tables.
 
 ### Read back with a new context
@@ -110,6 +112,8 @@ A query is code with branches. The input is **the rows in the tables plus the pa
 | Each predicate in `WHERE`, `JOIN`, `HAVING` | A row that passes everything, and for each predicate one row that fails only that one (this is [MC/DC](0003_code_coverage.md)) |
 | `<`, `>=`, `BETWEEN` | A row on the boundary and one just across it |
 | Nullable column | A row with `NULL` |
+| Subquery | It returns no rows, several values, and a `NULL` (`NOT IN` with a `NULL` matches nothing) |
+| `LIKE`, date, string or conversion function | Its own partitions: match at the start, at the end, none |
 | Join | A parent with no child, and one with two children (duplicates?) |
 | `GROUP BY` | At least two groups |
 | `SUM`, `AVG`, `MAX` | Two equal values and one different |
@@ -143,8 +147,9 @@ Assert.Equal(["late", "late, other hold"], overdue.Order());
 ```
 
 ```
-Expected: <generated>                     ["late", "late, other hold"]
-Actual:   OrderedIterator<string, string> ["late, other hold"]
+Assert.Equal() Failure: Collections differ at index 0
+Expected: "late"
+Actual:   "late, other hold"
 ```
 
 The query loses every hire with no hold. In SQL, `NULL <> 'dispute'` is `NULL`, not true, and `WHERE` drops the row. Fix: `"Hold" IS DISTINCT FROM 'dispute'`. The test then passed.
@@ -168,13 +173,14 @@ The book also prefers the real engine, though its own example uses an in-memory 
 
 | Do | Why |
 |---|---|
+| Use a database that exists only for tests | Clean-up empties tables. Pointed at a shared or production database, it destroys data (p. 236) |
 | Clean the data **before** each test | A crashed test cannot break the next one |
 | Seed only the rows this test needs | The reader sees why each row exists |
 | Put connection, cleanup and builders in a fixture | Book: if it is hard to write, nobody writes it |
 | Build the schema from the app's migrations | The migrations get tested too |
 | Keep slow tests in their own project or category | Fast tests stay fast enough to run all the time |
 
-Commit or roll back? Book: commit in each test, as production does. EF Core docs: wrap the test in a transaction and roll it back, unless the code under test manages its own transactions. See [data lifecycle](../languages/c_sharp/tooling/0013_integration_testing_databases.md#data-lifecycle).
+Commit or roll back? Book: commit in each test, because it is an integration test (p. 237). EF Core docs: wrap the test in a transaction and roll it back, unless the code under test manages its own transactions. See [data lifecycle](../languages/c_sharp/tooling/0013_integration_testing_databases.md#data-lifecycle).
 
 Larger tests run more code than they check. Covered is not tested: see [mutation testing](0004_mutation_testing.md).
 
@@ -227,4 +233,4 @@ Larger tests run more code than they check. Covered is not tested: see [mutation
 - [EF Core: tracking queries](https://learn.microsoft.com/en-us/ef/core/querying/tracking) (existing entity returned, values not overwritten)
 - [EF Core: comparisons with null](https://learn.microsoft.com/en-us/ef/core/querying/null-comparisons) and [PostgreSQL: comparison operators](https://www.postgresql.org/docs/current/functions-comparison.html) (`NULL`, `IS DISTINCT FROM`)
 - [Kent C. Dodds: Write tests. Not too many. Mostly integration.](https://kentcdodds.com/blog/write-tests)
-- Outputs are real: .NET SDK 10.0.116, xUnit 2.9.3, Npgsql.EntityFrameworkCore.PostgreSQL 10.0.0, Testcontainers.PostgreSql 4.17.0, `postgres:16-alpine`, Linux x64. The auth row of the assertion table was not run.
+- Outputs are real: .NET SDK 10.0.116, xunit.v3 4.0.4, Npgsql.EntityFrameworkCore.PostgreSQL 10.0.0, Testcontainers.PostgreSql 4.17.0, `postgres:16-alpine`, Linux x64. The auth row of the assertion table was not run.

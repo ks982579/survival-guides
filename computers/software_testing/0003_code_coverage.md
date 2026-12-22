@@ -50,17 +50,26 @@ $n$ conditions need at least $n + 1$ tests, and usually no more (book, p. 89). I
 
 ## Measuring it in .NET
 
-The xUnit template includes `coverlet.collector`. ReportGenerator turns its XML into a readable report.
+xUnit v3 runs on Microsoft.Testing.Platform (MTP), set in [`global.json`](../languages/c_sharp/tooling/0008_unit_testing_xunit.md#which-xunit-v2-or-v3). Coverlet's package for MTP is `coverlet.MTP`. ReportGenerator turns its XML into a readable report.
 
 ```bash
-dotnet test --collect "XPlat Code Coverage"
+dotnet add package coverlet.MTP                           # in the test project
+dotnet test --coverlet --coverlet-output-format cobertura
 
 dotnet new tool-manifest                                  # once per repo
 dotnet tool install dotnet-reportgenerator-globaltool     # local, despite the name
-dotnet reportgenerator -reports:"**/coverage.cobertura.xml" -targetdir:report -reporttypes:"Html;TextSummary"
+dotnet reportgenerator -reports:"**/coverage.cobertura.*.xml" -targetdir:report -reporttypes:"Html;TextSummary"
 ```
 
+The XML goes to `bin/Debug/net10.0/TestResults/`, one new file per run. Delete old files first: ReportGenerator merges every file it finds.
+
 Coverlet reports line, branch and method coverage. It does not report MC/DC. Work that out by hand for the few expressions that need it.
+
+| Package | `dotnet test` option | Works with |
+|---|---|---|
+| `coverlet.MTP` | `--coverlet` | xUnit v3 on MTP. **Use this one** |
+| `Microsoft.Testing.Extensions.CodeCoverage` | `--coverage` | xUnit v3 on MTP. Has the third [branch trap](#traps-in-the-branch-number) |
+| `coverlet.collector` | `--collect "XPlat Code Coverage"` | VSTest only: xUnit v2, or v3 with `xunit.v3.mtp-off`. On MTP: `Unknown option '--collect'` |
 
 ## 100% covered, almost untested
 
@@ -123,9 +132,12 @@ Tools count branches in the compiled code (IL), not in the C# source.
 |---|---|
 | `x \|\| flag`, where `flag` is a plain `bool` parameter | The compiler emits a non-short-circuit `or`: 2 branches, not 4. This is why `isMember: true` is not reported as missing |
 | `x \|\| customer.IsMember` | The property call must be skipped when `x` is true: 4 branches |
-| `if` without `else`, only ever true | coverlet 6.0.4 (from the SDK 10.0.116 template) and Microsoft's collector (`Microsoft.NET.Test.Sdk` 17.14.1) report 2 of 2. coverlet 10.1.1 reports 1 of 2, which is right |
+| `if` without `else`, only ever true | Microsoft's extension 18.12.0 and `coverlet.collector` 6.0.4 report 2 of 2. `coverlet.MTP` 10.1.1 reports 1 of 2, which is right |
 
-The last one matters. With only the heavy-order and zero-weight tests above, 6.0.4 reports 100% branch coverage. 10.1.1 reports 66.6% (4 of 6). Update `coverlet.collector` before trusting a branch figure.
+The last one matters. With only the heavy-order and zero-weight tests above, `coverlet.MTP` 10.1.1 reports 66.6% branch coverage (4 of 6). Microsoft's extension reports 100%.
+
+> [!warning] Existing projects with `coverlet.collector` 6.0.4
+> `dotnet new xunit` (v2) on SDK 10.0.116 still adds 6.0.4, so many projects have it. It reports 100% here too. So do 8.0.1 and 10.0.0. From 10.0.1 it reports 66.6%. Update it before trusting a branch figure.
 
 ## Using coverage well
 
@@ -133,6 +145,12 @@ The last one matters. With only the heavy-order and zero-weight tests above, 6.0
 2. Run coverage. Look at what is **not** covered.
 3. For each gap, ask why it was missed. Then test it, or decide not to.
 4. Read the code for more boundaries and loop cases, even where it is already green.
+
+| Why was it missed? | Do |
+|---|---|
+| The rule is in the specification, and you overlooked it | Add the test |
+| The specification does not say what should happen | Ask the owner. Do not copy the current behaviour as the expected value |
+| Technical code, such as a cache or a fast path | Test it. The specification will never mention it |
 
 - **Low coverage is a clear signal**: that code is untested. **High coverage is a weak signal**: it only allows the tests to be good.
 - Do not make the number the goal. People then write tests that run code and check nothing.
@@ -185,7 +203,8 @@ The last one matters. With only the heavy-order and zero-weight tests above, 6.0
 ## Sources
 
 - Aniche (2022), *Effective Software Testing*, ch. 3: criteria pp. 69–71; MC/DC pp. 72–75, 88–89; loops p. 75; subsumption pp. 75–76; structural testing alone is not enough pp. 82–84; coverage as a number, studies pp. 84–86; what not to cover p. 90.
-- [Coverlet](https://github.com/coverlet-coverage/coverlet) (line, branch and method coverage; collector use) and its [changelog](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/Changelog.md) ("Fix count branch hits on executed edges", #2117)
+- [Coverlet](https://github.com/coverlet-coverage/coverlet) (line, branch and method coverage) and [coverlet.MTP](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/Coverlet.MTP.Integration.md) (options, output files)
+- [Code coverage with MTP](https://xunit.net/docs/getting-started/v3/code-coverage-with-mtp), xUnit.net (Microsoft's extension)
 - [Use code coverage for unit testing](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-code-coverage), Microsoft (coverlet, ReportGenerator)
 - [Code coverage best practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html), Google (60/75/90, low against high coverage)
-- Coverage figures are real output: .NET SDK 10.0.116, xUnit 2.9.3, coverlet 6.0.4 and 10.1.1, ReportGenerator 5.6.3, Linux x64. The `or` instruction was read from the compiled IL. The four MC/DC tests were checked against all 8 combinations by script.
+- Coverage figures are real output: .NET SDK 10.0.116, xunit.v3 4.0.4, coverlet.MTP 10.1.1, Microsoft.Testing.Extensions.CodeCoverage 18.12.0, ReportGenerator 5.6.3, Linux x64. `coverlet.collector` 6.0.4 to 10.1.1 ran with xUnit 2.9.3; 6.0.4 and 10.1.1 also with `xunit.v3.mtp-off` 4.0.4. The `or` instruction was read from the compiled IL. The four MC/DC tests were checked against all 8 combinations by script.

@@ -2,7 +2,7 @@
 
 What to test, how much, at which level, and how to judge tests that already exist. This guide holds the ideas. Tool details are in the C# guide: [testing basics](../languages/c_sharp/tooling/0007_testing_basics.md) (terms, doubles, AAA), [xUnit](../languages/c_sharp/tooling/0008_unit_testing_xunit.md), [integration testing](../languages/c_sharp/tooling/0012_integration_testing_aspnet_core.md), [Playwright](../languages/c_sharp/tooling/0016_playwright_setup.md).
 
-Main source: Aniche, *Effective Software Testing* (2022). "Book" means this one. Examples are C# with xUnit v2, and TypeScript for Playwright.
+Main source: Aniche, *Effective Software Testing* (2022). "Book" means this one. Examples are C# with xUnit v3, and TypeScript for Playwright. The test code itself is nearly the same in v2: see [v2 or v3](../languages/c_sharp/tooling/0008_unit_testing_xunit.md#which-xunit-v2-or-v3).
 
 Pages, in reading order:
 
@@ -19,6 +19,7 @@ Pages, in reading order:
 11. [End-to-end tests](0010_end_to_end_tests.md)
 12. [Good tests and test smells](0011_good_tests_and_test_smells.md)
 13. [Test quality checklist](0012_test_quality_checklist.md)
+14. [Legacy code and production](0013_legacy_code_and_production.md): untested code, monitoring
 
 ## Effective and systematic
 
@@ -59,6 +60,8 @@ Book pp. 16–19, based on the ISTQB list (the software testers' certification b
 | **Context is king** | A rocket, a web shop and a mobile app need different testing |
 | **Verification is not validation** | Verification: the system is built right. Validation: it is the right system. A bug-free system can still be useless |
 
+**Find the clusters** in your own data: past bug reports, and files that are fixed again and again. Poorly covered code is a suspect too (pp. 17–18, 90).
+
 ISTQB's current syllabus (v4.0.1) calls the third one "tests wear out", with a narrower meaning: the same tests, repeated, find fewer new defects. It says repeating them is still useful for regression testing. It also has a principle the book's section leaves out: early testing saves time and money.
 
 ## Test levels
@@ -89,6 +92,10 @@ Ask what kind of bug could be there. Then use the lowest level that can show it.
 
 Book pp. 24–25. End-to-end tests are too expensive to repeat every rule. Pick journeys by risk: which parts would hurt most if they broke?
 
+### Is manual testing still useful?
+
+Yes, to **explore**: use the feature freely and look for surprises (pp. 23, 25). Not to repeat the same checks: automate those. My addition: turn each problem you find into an automated test.
+
 ## Pyramid or trophy?
 
 | Shape | Most tests are | Argument |
@@ -96,7 +103,7 @@ Book pp. 24–25. End-to-end tests are too expensive to repeat every rule. Pick 
 | **Pyramid** | Unit | Fast, easy to write and control |
 | **Trophy** | Integration | In many systems the hard part is connecting components, not logic |
 
-- Book prefers the pyramid, and calls it partly a matter of taste. The author knows of no scientific evidence for or against it (p. 26).
+- Book prefers the pyramid, and says the choice is largely a matter of taste, experience and context. The author knows of no scientific evidence for or against it (p. 26).
 - Book's exception: an app that mostly stores, retrieves and shows data has little logic to unit test. Integration tests for the SQL plus end-to-end tests may be the better choice (pp. 25–26).
 - Google suggests about 80% unit, 15% integration and 5% end-to-end, and says each team's mix will differ.
 - Fowler: much of the debate comes from people using "unit test" and "integration test" for different things. Ask what they mean first.

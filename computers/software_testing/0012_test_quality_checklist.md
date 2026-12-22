@@ -30,7 +30,7 @@ One "no" and the test does not count.
 | G1 | Does it assert a specific expected result, error or state change? | Read the asserts. Only `NotNull`, `> 0` or "did not throw" is a no | p. 261, [ladder](0011_good_tests_and_test_smells.md#strength-ladder) |
 | G2 | Can the assertion fail? | Awaited. Not in a `catch`. Not looping over a list that may be empty. No `expect(locator).toBeTruthy()` | Guide, [cannot fail](0011_good_tests_and_test_smells.md#assertions-that-cannot-fail) |
 | G3 | Does it check something the production code did? | Trace the asserted value. A value the test gave to `.Returns(...)`, unchanged, is a no | p. 159, [testing the mock](0007_when_to_use_test_doubles.md#tests-that-test-the-mock) |
-| G4 | Does it run in CI? | Search for `Skip =`, `test.skip` | Guide, [smells](0011_good_tests_and_test_smells.md#smells-that-hide-bugs) |
+| G4 | Does it run in CI? | Search for `Skip =`, `Assert.Skip`, `Explicit = true`, `test.skip` | Guide, [smells](0011_good_tests_and_test_smells.md#smells-that-hide-bugs) |
 
 In doubt? **Break the code and run the test** (pp. 261–262). Still green: it does not count for that behaviour.
 
@@ -51,7 +51,7 @@ Answer from the case list.
 | A1 | Is every valid partition of each input used? | Match tests to partitions | pp. 35–37 |
 | A2 | Is each boundary tested on both sides? | Look for the exact values: 9 and 10, not 5 and 15 | pp. 37–39 |
 | A3 | Is each invalid value tested, one per test? | One bad input, the rest valid | pp. 39–40 |
-| A4 | Are inputs that share a rule tested together? | All conditions true, then each one false alone | pp. 45–46, 56, [pruning](0002_combining_inputs.md#pruning) |
+| A4 | Are inputs that share a rule tested together? | All conditions true, then each one false alone | p. 56, Guide, [pruning](0002_combining_inputs.md#pruning) |
 | A5 | Is each kind of output produced? | Empty, one, many, error | pp. 36–37 |
 | A6 | Does every `bool` and enum input take each value that matters? | List the arguments across all tests | Guide, [branch traps](0003_code_coverage.md#traps-in-the-branch-number) |
 | A7 | Is everything the call changes asserted? | All fields, stored state, outgoing calls | p. 261 |
@@ -66,18 +66,18 @@ A1 to A6 explain **why** a case score is low. If you add up points, count either
 | U1 | Are business rules tested here, without the whole system running? | Find the lowest-level test for each rule | p. 24 |
 | U2 | Are loops and lists tested with zero, one and many items? | Read the inputs | p. 75 |
 | U3 | After a rejected call, is the state checked as unchanged? | An assert after `Assert.Throws` | Guide, [contracts](0006_contracts_and_validation.md#from-contract-to-tests) |
-| U4 | Is the failure of each outside dependency tested? | Search for `.Throws`, `ThrowsAsync` | pp. 157–158 |
-| U5 | Are entities, records and lists real, not mocked? | Search for `Substitute.For<` | p. 161 |
+| U4 | Is the failure of each outside dependency tested? In a loop: do the other items still go out? | Search for `.Throws`, `ThrowsAsync` | pp. 157–158 |
+| U5 | Are entities, records and lists real, not mocked? | Search for `Substitute.For<`. An entity that needs many others is an exception | p. 161 |
 | U6 | Do checks on outgoing calls use real arguments? | `Arg.Any` inside `Received` on a computed value is a no | Guide, [accepts anything](0007_when_to_use_test_doubles.md#the-assertion-accepts-anything) |
 | U7 | Is time controlled? | `TimeProvider`, not `DateTime.Now` | pp. 164–166 |
-| U8 | Important logic only: is each surviving mutant explained? | `dotnet stryker -m "**/File.cs"` | pp. 90–93, [survivors](0004_mutation_testing.md#reading-survivors) |
+| U8 | Important logic only: is each surviving mutant explained? | `dotnet stryker -t mtp -m "**/File.cs"` | pp. 90–93, [survivors](0004_mutation_testing.md#reading-survivors) |
 
 ## Integration tests
 
 | # | Question | How to check | Source |
 |---|---|---|---|
 | I1 | Does each doubled dependency have a test of the real one? | List the doubled interfaces | [Guide](0007_when_to_use_test_doubles.md#replace-or-keep) |
-| I2 | Does each validation rule have a `400` test that also checks nothing was saved? | List the rules on the request type | p. 114, [validation](0006_contracts_and_validation.md#testing-it) |
+| I2 | Does each validation rule have a `400` test that also checks nothing was saved? | List the rules on the request type | p. 114 (test validation), Guide, [validation](0006_contracts_and_validation.md#testing-it) |
 | I3 | Are "not found" and "conflict" results tested? | List the non-2xx returns in the endpoint | [Guide](0006_contracts_and_validation.md#where-each-check-goes-in-a-web-api) |
 | I4 | Are anonymous and forbidden callers tested? | Search for `Unauthorized`, `Forbidden` | [Guide](0009_integration_tests.md#what-it-must-assert) |
 | I5 | Does each condition in a query have a row that fails only that condition? | Compare the seed with `WHERE` and `JOIN` | pp. 229–230 |
@@ -103,7 +103,7 @@ These do not find bugs. They decide if people keep using the tests.
 
 | # | Question | How to check | Source |
 |---|---|---|---|
-| M1 | Does each test pass alone and in any order? | `dotnet test --filter` | p. 259 |
+| M1 | Does each test pass alone and in any order? | `dotnet test --filter-method "Namespace.Class.Method"` | p. 259 |
 | M2 | Same result every run? No fixed waits? | Search for `Thread.Sleep`, `Task.Delay` | p. 260 |
 | M3 | One behaviour per test? | Several asserts are fine | pp. 259, 268 |
 | M4 | Do name and data show why the result is expected? | Read it without opening other files | pp. 262–264, 269 |

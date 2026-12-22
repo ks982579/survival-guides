@@ -138,7 +138,8 @@ public void Rejects_bad_input(decimal weightKg, Zone zone, decimal orderTotal, b
 ```
 
 ```
-Passed!  - Failed:     0, Passed:    14, Skipped:     0, Total:    14
+Test run summary: Passed!
+  total: 14
 ```
 
 ## Compare an existing suite
@@ -266,4 +267,4 @@ Pairs can miss rules with three conditions. In the example, 6 tests are enough f
 - [NIST SP 800-142, Practical Combinatorial Testing](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-142.pdf) (2010) (pairwise limits, 4-way to 6-way maximum, NASA figures)
 - [ISTQB Foundation Level syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), sections 4.2.1–4.2.3 (coverage of partitions and boundary values, dropping infeasible combinations)
 - [Category-partition method](https://coursys.sfu.ca/2016fa-cmpt-473-d1/pages/CategoryPartition), SFU course notes (the 1988 method the book builds on: error choices tested once, kept out of pairwise sets)
-- Tests, coverage, planted bugs and the pairwise search were run on .NET SDK 10.0.116, Linux x64, with xUnit 2.9.3 and coverlet.collector 6.0.4.
+- Tests, coverage, planted bugs and the pairwise search were run on .NET SDK 10.0.116, Linux x64, with xunit.v3 4.0.4 and coverlet.MTP 10.1.1. Test output is shortened.

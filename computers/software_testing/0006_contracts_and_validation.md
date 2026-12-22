@@ -90,13 +90,15 @@ Compare a weak test: `Redeem(10)` on a balance of 100, then `Assert.True(result 
 
 For many random call sequences against an invariant, use [property-based testing](0005_property_based_testing.md).
 
+Contracts do not replace tests. `Balance >= 0` can hold while the balance is wrong. A contract stops the program close to the bug. A test checks that the value is right.
+
 ## Exception or `Debug.Assert`?
 
 | | Guard that throws | `Debug.Assert` |
 |---|---|---|
 | Release build | Runs | Call is compiled out |
 | On failure, app | Exception, can be handled | Process ends: `Process terminated. Assertion failed.` (Debug build) |
-| On failure, under `dotnet test` | Exception | Test fails with `DebugAssertException` (Debug build) |
+| On failure, under `dotnet test` | Exception | Test fails: `Trace/Debug.Assert() Failure: <message>` (Debug build) |
 | Good for | Pre-conditions of public methods | Post-conditions and invariants: "only a bug gets here" |
 
 - `dotnet test -c Release` skips every `Debug.Assert`. A test that failed on one in Debug passed in Release.
@@ -106,6 +108,15 @@ For many random call sequences against an invariant, use [property-based testing
 - Guard helpers: [exceptions in functions](../languages/c_sharp/language/0006_exceptions_in_functions.md).
 
 Book: rarely write tests for the assertions themselves; tests of the behaviour run them. **Do** write tests for validation. A guard on a public method is documented behaviour, so I test it.
+
+### Throw, or return a soft value?
+
+| Choice | Use when | Test |
+|---|---|---|
+| Throw | It should never happen, or the caller can do nothing useful | The exception |
+| Soft value, e.g. an empty string for null | The caller can safely carry on | The exact value |
+
+Trap: a soft value that is also a real answer. If `0` means both "no tax" and "bad input", the caller cannot tell them apart. Book pp. 100–101, 113.
 
 ## Changing a contract
 
@@ -198,13 +209,16 @@ Test the rule list in fast tests, and the wiring through HTTP: validation can be
 public async Task Points_outside_the_range_give_400_and_name_the_field(int points)
 {
     await using WebApplicationFactory<Program> factory = new();
-    HttpResponseMessage response = await factory.CreateClient().PostAsJsonAsync("/redemptions", new { points });
+    HttpResponseMessage response = await factory.CreateClient().PostAsJsonAsync(
+        "/redemptions", new { points }, TestContext.Current.CancellationToken);
 
     Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    Assert.Contains("\"Points\"", await response.Content.ReadAsStringAsync());
+    Assert.Contains("\"Points\"", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     Assert.Equal(100, factory.Services.GetRequiredService<PointsAccount>().Balance); // nothing changed
 }
 ```
+
+`TestContext.Current` is new in xUnit v3. Without the token, analyzer `xUnit1051` gives a warning.
 
 **Environment trap.** `WebApplicationFactory` runs as `Development`. There, a binding failure throws `BadHttpRequestException` ([why](../languages/c_sharp/asp_net_core/0003_minimal_api_routes_and_binding.md#parameter-binding)). With `app.UseExceptionHandler()` on, `{"points":"abc"}` gave `500` in Development and `400` in Production. Fix (ASP.NET Core 9+), then both gave `400`: set `StatusCodeSelector` in `ExceptionHandlerOptions` to return `bad.StatusCode` when `ex is BadHttpRequestException bad`, else `500`.
 
@@ -247,4 +261,4 @@ public async Task Points_outside_the_range_give_400_and_name_the_field(int point
 - [Parameter binding: binding failures](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/parameter-binding?view=aspnetcore-10.0), [StatusCodeSelector](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.exceptionhandleroptions.statuscodeselector?view=aspnetcore-10.0) (ASP.NET Core 9+)
 - [OWASP Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) (server-side validation required)
 - [Software Engineering at Google, ch. 13](https://abseil.io/resources/swe-book/html/ch13.html) (contract tests for fakes)
-- Every example run on .NET SDK 10.0.116, xUnit 2.9.3, Linux x64. The three bugs were put in `Redeem` and the tests run each time.
+- Every example run on .NET SDK 10.0.116, xunit.v3 4.0.4, Linux x64. The three bugs were put in `Redeem` and the tests run each time.

@@ -17,6 +17,7 @@ Default to the real thing. Use a double when the real one is slow, not determini
 | Dependency | In a unit test | Because |
 |---|---|---|
 | Entity, `record`, value object | **Real** | Cheap to create. Mocking one is more work and hides its rules |
+| Entity that needs many others to build | Book's exception: a double is fine (p. 161) | Setup would hide the test |
 | `List<T>`, `string`, LINQ, pure helper | **Real** | Fast and deterministic |
 | Another class with only logic | **Real** by default. Book: double it if it is complex and has its own tests | You test that they fit together |
 | Clock | **Fake**: `FakeTimeProvider` | Not deterministic. See [testability](0008_designing_for_testability.md#the-clock-timeprovider) |
@@ -78,6 +79,14 @@ The body is still your guess at what the service sends. Only a call to the real 
 | Ask for data (query) | Nothing. It is a stub | Its effect shows in the result |
 
 Verifying a query is noise: if the code did not ask, the result is wrong anyway.
+
+**A loop that calls another system needs two more tests** (pp. 152, 157–158). One item fails: the others must still be sent, and the failure reported. Nothing to send: `DidNotReceive()`.
+
+```csharp
+billing.When(b => b.Send(second)).Do(_ => throw new TimeoutException());
+Assert.Equal([second], sender.SendAll([first, second, third])); // returns the failed ones
+billing.Received(1).Send(third);                                // the one after the failure
+```
 
 ## Tests that test the mock
 
@@ -192,4 +201,4 @@ The first is fatal: the test cannot fail for a real bug. The others weaken it.
 - Aniche (2022), *Effective Software Testing*, ch. 6: why doubles pp. 141–143; stub queries, mock commands pp. 152–153; exceptions pp. 157–158; disadvantages pp. 159–160; what to mock pp. 160–164; types you do not own pp. 166–168; the Google guidelines and the author's view pp. 168–169.
 - [Software Engineering at Google, ch. 13: Test Doubles](https://abseil.io/resources/swe-book/html/ch13.html)
 - [EF Core: choosing a testing strategy](https://learn.microsoft.com/en-us/ef/core/testing/choosing-a-testing-strategy)
-- Every result in the tables was run: NSubstitute 6.2.0, xUnit 2.9.3, .NET SDK 10.0.116, Linux x64.
+- Every result in the tables was run: NSubstitute 6.2.0, xunit.v3 4.0.4, .NET SDK 10.0.116, Linux x64.
