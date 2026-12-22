@@ -48,7 +48,7 @@ The template's packages (SDK 10.0.115). It also adds `<Using Include="Xunit" />`
 | `xunit` | 2.9.3 | The framework: attributes, `Assert` |
 | `xunit.runner.visualstudio` | 3.1.4 | Adapter so VSTest (`dotnet test`, Test Explorer) finds and runs the tests |
 | `Microsoft.NET.Test.Sdk` | 17.14.1 | The VSTest host |
-| `coverlet.collector` | 6.0.4 | Code coverage: `dotnet test --collect "XPlat Code Coverage"` writes `TestResults/<guid>/coverage.cobertura.xml` |
+| `coverlet.collector` | 6.0.4 | Code coverage: `dotnet test --collect "XPlat Code Coverage"` writes `TestResults/<guid>/coverage.cobertura.xml`. Update it: 6.0.4 can [over-report branches](../../../software_testing/0003_code_coverage.md#traps-in-the-branch-number) |
 
 ## `dotnet test`
 

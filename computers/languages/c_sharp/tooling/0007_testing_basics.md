@@ -1,6 +1,6 @@
 # Testing Basics
 
-Test types, the words used about tests, what makes a test good, and test-driven development (TDD). The tools come next: [xUnit](0008_unit_testing_xunit.md).
+Test types, the words used about tests, what makes a test good, and test-driven development (TDD). The tools come next: [xUnit](0008_unit_testing_xunit.md). What to test and how to judge tests: [software testing guide](../../../software_testing/0000_testing_principles_and_levels.md).
 
 ## Test types
 

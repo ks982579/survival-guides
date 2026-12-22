@@ -20,6 +20,7 @@ Survival guides are the author's personal notes, made public. Pages are read in 
 | Any page | `references/smart-caveman.md` |
 | A programming language | `references/programming-language.md`, then `references/languages/<language>.md` |
 | Algorithms | `references/algorithms.md` |
+| Pages drafted from a book | `references/from-a-book.md` (process and agent briefs), `references/books-covered.md` (what is done) |
 
 If no reference fits, ask the author before inventing a structure.
 
@@ -85,3 +86,4 @@ Add a few at the end of a page if they help the author self-test. Use the repo's
 - Every question's answer is on the page.
 - Nothing added that the author did not ask for.
 - Nothing repeated from another page. Link instead.
+- `python3 scripts/check_pages.py <repo> <pages>` (in this skill) reports no problems.
